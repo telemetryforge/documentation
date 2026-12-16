@@ -1,0 +1,22 @@
+# agent.yaml, with the agent also registered in Fleet Manager.
+service:
+  flush: 1
+  log_level: info
+
+customs:
+  - name: git_config
+    repo: ${GIT_REPO}
+    ref: ${ENVIRONMENT} # The branch for this environment
+    path: fluent-bit.yaml
+    config_dir: /var/lib/fluent-bit/git-config
+    poll_interval: ${GIT_POLL_INTERVAL}
+
+  - name: telemetryforge
+    api_url: http://fleet-relay:8081/graphql
+    api_token: ${FLEET_API_TOKEN}
+    agent_name: ${AGENT_NAME}
+    metrics_interval: 30
+    session_store_path: /var/lib/fluentbit/telemetryforge
+    label:
+      - env=${ENVIRONMENT}
+      - config=gitops

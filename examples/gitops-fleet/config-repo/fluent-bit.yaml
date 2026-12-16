@@ -1,0 +1,26 @@
+service:
+  flush: 1
+  log_level: info
+  # Serves the metrics, including the git_config ones
+  http_server: on
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: app.requests
+      dummy: '{"level":"info","message":"request completed"}'
+
+    - name: dummy
+      tag: app.cache
+      dummy: '{"level":"debug","message":"cache lookup"}'
+
+  outputs:
+    - name: stdout
+      match: app.*
+      format: json_lines
+
+  # Keep filters last, so that a new one can be added at the end of the file
+  filters:
+    - name: modify
+      match: app.*
+      add: environment ${ENVIRONMENT}

@@ -1,0 +1,12 @@
+# The only file installed on each host. Everything else comes from Git.
+service:
+  flush: 1
+  log_level: info
+
+customs:
+  - name: git_config
+    repo: ${GIT_REPO}
+    ref: ${ENVIRONMENT} # The branch for this environment
+    path: fluent-bit.yaml
+    config_dir: /var/lib/fluent-bit/git-config
+    poll_interval: ${GIT_POLL_INTERVAL}

@@ -1,0 +1,5 @@
+
+    - name: parser
+      match: app.*
+      key_name: message
+      parser: app_json # Not defined anywhere

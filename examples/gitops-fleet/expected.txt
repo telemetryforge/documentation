@@ -1,0 +1,23 @@
+== Check the configuration
+  ci/validate.sh: PASS
+  agent-fleet.yaml: can be read
+== Start both agents
+  staging emits: debug,info  production emits: debug,info
+== Commit to staging: drop debug records
+  ci/validate.sh: PASS
+  staging emits: info        production emits: debug,info
+== Promote staging to production
+  staging emits: info        production emits: info
+== Push a misspelt plugin name to staging
+  ci/validate.sh: FAIL (the file cannot be read)
+  staging emits: info        production emits: info
+== Revert it
+  staging emits: info        production emits: info
+== Push a missing parser to staging
+  ci/validate.sh: FAIL (the agent stopped)
+  staging agent stopped
+  reverted and restarted: stopped again
+== Recreate the staging agent with an empty config_dir
+  staging emits: info        production emits: info
+== Look for the Git password on the agents
+  password in agent logs, settings or config_dir: no
