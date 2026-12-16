@@ -1,0 +1,9 @@
+scenario                                  sent  received  missing  duplicate
+Disk buffer, agent killed in outage        300       300        0          0
+Memory buffer, agent killed in outage      300       200      100          0
+Default retry limit                        300       200      100          0
+Buffer full                                 11         4        7          0
+Backend rejects the request                100         0      100          0
+Agent killed before the answer             200       200        0        100
+Two nodes, one stays down                  200       200        0          0
+Archive, then replay all of it             300       300        0        200

@@ -1,0 +1,28 @@
+service:
+  flush: 1
+  log_level: info
+  http_server: on # Metrics on port 2020
+  http_port: 2020
+
+  storage.path: /buffer/chunks
+  storage.metrics: on
+  storage.sync: normal
+  storage.backlog.mem_limit: 50M # Memory used to load old chunks after a restart
+  scheduler.cap: 30 # Longest wait between retries, in seconds
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /logs/app.log
+      read_from_head: true
+      db: /buffer/tail.db # Remembers the position in the file after a restart
+      storage.type: filesystem
+
+  outputs:
+    - name: http
+      match: "*"
+      host: backend
+      port: 8080
+      format: json
+      retry_limit: no_limits
+      storage.total_limit_size: 1G # The oldest chunks are deleted above this size

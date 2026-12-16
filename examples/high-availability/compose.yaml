@@ -1,0 +1,56 @@
+name: tf-docs-ha
+
+services:
+  agent:
+    image: ${AGENT_IMAGE}
+    command: [-c, /config/agent.yaml]
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    ports:
+      - 127.0.0.1::2020 # A free port on this machine
+    volumes:
+      - ${AGENT_CONFIG:-./fluent-bit.yaml}:/config/agent.yaml:ro
+      - ./nodes.yaml:/config/nodes.yaml:ro
+      - ${WORK_DIR}:/logs:ro
+      - buffer:/buffer
+
+  backend: &backend
+    image: ${AGENT_IMAGE}
+    command: [-c, /config/backend.yaml]
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend.yaml:/config/backend.yaml:ro
+      - backend:/data
+
+  backend-2:
+    <<: *backend
+    profiles: [failover]
+    volumes:
+      - ./backend.yaml:/config/backend.yaml:ro
+      - backend-2:/data
+
+  replay:
+    image: ${AGENT_IMAGE}
+    command: [-c, /config/replay.yaml]
+    profiles: [replay]
+    volumes:
+      - ./replay.yaml:/config/replay.yaml:ro
+      - buffer:/buffer:ro
+
+  # New volumes belong to root, but the agent runs as user 9876.
+  permissions:
+    image: ${AGENT_IMAGE}
+    user: "0"
+    entrypoint: [chown, "9876:9876", /buffer, /backend, /backend-2]
+    volumes:
+      - buffer:/buffer
+      - backend:/backend
+      - backend-2:/backend-2
+
+volumes:
+  buffer:
+  backend:
+  backend-2:

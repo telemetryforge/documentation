@@ -1,0 +1,11 @@
+upstream_servers:
+  - name: backends
+    nodes:
+      - name: first
+        host: backend
+        port: 24224
+        require_ack_response: true # Retry unless the node confirms the chunk
+      - name: second
+        host: backend-2
+        port: 24224
+        require_ack_response: true

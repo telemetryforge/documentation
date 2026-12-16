@@ -1,0 +1,18 @@
+# Stands in for your log backend: writes every record it receives to a file.
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: http
+      port: 8080
+    - name: forward
+      port: 24224
+
+  outputs:
+    - name: file
+      match: "*"
+      path: /data
+      file: received.log
+      format: plain

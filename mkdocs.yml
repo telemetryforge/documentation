@@ -16,6 +16,7 @@ nav:
     - Use Cases:
       - Overview: agent/use-cases/index.md
       - Keep a Log Burst Under Control: agent/use-cases/log-sampling.md
+      - Survive a Backend Outage: agent/use-cases/high-availability.md
       - Manage Agent Configuration With Git: agent/use-cases/gitops-fleet.md
     - Security:
       - Overview: agent/security.md

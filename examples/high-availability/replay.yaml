@@ -1,0 +1,18 @@
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /buffer/archive.log
+      read_from_head: true
+      exit_on_eof: true # Stop after one pass over the archive
+
+  outputs:
+    - name: http
+      match: "*"
+      host: backend
+      port: 8080
+      format: json
+      retry_limit: no_limits
