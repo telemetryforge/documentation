@@ -14,7 +14,7 @@ Choose a product below to get started.
 - [![Fully Managed Logs card](./assets/cards/fully-managed-logs-card.svg)](./fully-managed-logs/index.md)
     Our hosted or on-premise fully managed stack to handle your logs.
 - [![Fleet Manager card](./assets/cards/fleet-manager-card.svg)](./fleet-manager/index.md)
-    Our hosted or on-premise solution that supports a full telemetry pipeline configuration and deployment with a built-in user interface (UI).
+    Our hosted inventory of your agents: status, versions, throughput and known security issues in one user interface (UI).
 - [![Professional Services card](./assets/cards/professional-services-card.svg)](mailto:info@telemetryforge.io)
     Custom engineering and observability consultancy for enterprise delivery.
 </div>
@@ -37,18 +37,18 @@ Telemetry Forge provides direct assistance for all Fluent Bit agents, including 
 
 ### Fleet Manager
 
-Fleet Manager helps you manage large fleets of Fluent Bit agents from one place.
+Fleet Manager shows you every connected Telemetry Forge Agent in one place.
 
 Use it to:
 
-- Roll out configuration changes safely.
-- Track agent health and connection status.
-- Verify versions across environments.
-- Standardise telemetry collection at scale.
+- Track agent status and throughput.
+- Find agents by label, version and platform.
+- See which agents are affected by known security issues, and get notified about new ones.
+- Review changes in an audit log.
 
-Fleet Manager is available as a hosted service at <https://manager.telemetryforge.io> and can also be deployed on-premise.
+Fleet Manager is available as a hosted service at <https://manager.telemetryforge.io>. [Contact us](mailto:info@telemetryforge.io) to discuss running it on your own infrastructure.
 
-Fleet Manager provides a central control plane so operators can define and roll out telemetry configuration consistently across environments.
+Configuration is delivered to agents from Git, using the agent's [Git Configuration Auto-Reload](./agent/features/git-config-auto-reload.md) feature.
 
 ### Telemetry Forge Agent
 

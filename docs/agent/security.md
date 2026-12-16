@@ -3,31 +3,32 @@
 We provide an agent with the following security and compliance considerations:
 
 - 24-month LTS support
-- Weekly releases for CVEs and critical bugs
-- Weekly rebuild against dependency updates
+- Security updates monthly, or as needed
+- Weekly builds from the main branch
 - Backports of critical fixes from OSS or source updates will be done as required
-- Daily security scans on core and dependencies
+- Weekly security scans of our images
 - Fully triaged CVE information via VEX endpoint and webpage
-- Fully FIPS compliant (OpenSSL in FIPS mode)
-- Full integration and regression testing in place
-- Hardened container images and best practice helm charts
+- Opt-in [FIPS mode](#fips-mode), in releases later than 26.12.3
+- Integration and regression testing
+- Hardened container images
 
 ??? info "Acronyms used on this page"
-    - `ASLR`: Address Space Layout Randomization
+    - `ASLR`: Address Space Layout Randomisation
     - `CI`: Continuous Integration
     - `CVE`: Common Vulnerabilities and Exposures
     - `DLP`: Data Loss Prevention
     - `FIPS`: Federal Information Processing Standards
     - `GOT/PLT`: Global Offset Table / Procedure Linkage Table
     - `GPG`: GNU Privacy Guard
-    - `gRPC`: Google Remote Procedure Call
     - `HTTP`: Hypertext Transfer Protocol
     - `LTS`: Long-Term Support
     - `NX`: No-eXecute
+    - `OSS`: Open Source Software
     - `PIE`: Position Independent Executable
     - `RELRO`: Relocation Read-Only
     - `SBOM`: Software Bill of Materials
     - `SQL`: Structured Query Language
+    - `UBI`: Universal Base Image
     - `VEX`: Vulnerability Exploitability eXchange
     - `WASM`: WebAssembly
 
@@ -100,6 +101,8 @@ Download the feed before each scan, because we update it as we triage new CVEs:
 
 ```shell
 curl -sSfLO https://docs.telemetryforge.io/agent/security/vex.json
+trivy image fluent/fluent-bit:4.0.9 --vex vex.json
+grype fluent/fluent-bit:4.0.9 --vex vex.json
 ```
 
 Then give it to your scanner:
@@ -141,9 +144,40 @@ If you copy an image to your own registry, Grype and Trivy still apply the feed 
 
 - SBOM with pinned dependency versions and checksums.
 - Official builds are all signed via Sigstore and GPG keys.
-- Memory safety monitored via Valgrind/AddressSanitizer in CI and testing.
-- Disable all remote interfaces by default (HTTP/gRPC APIs).
-- All remote interfaces require explicit opt-in and authentication by default.
+- Unit tests run with AddressSanitizer and UndefinedBehaviorSanitizer in CI.
+
+### Network interfaces
+
+The agent's own HTTP server, used for metrics and health checks, is off unless your configuration sets `http_server: on`. Inputs that listen on the network, such as `http` or `forward`, run only if you configure them.
+
+When the HTTP server is on, it listens on all interfaces (`0.0.0.0`) and has no authentication. To limit it to the local host:
+
+```yaml
+service:
+  http_server: on
+  http_listen: 127.0.0.1
+  http_port: 2020
+```
+
+In a container or Kubernetes, use a network policy instead if another host needs to read the metrics.
+
+The container images include a sample Kubernetes configuration, `/fluent-bit/etc/fluent-bit.yaml`, that turns the HTTP server on. The images do not use this file unless you select it.
+
+### FIPS mode
+
+FIPS mode is off by default, and needs a release later than 26.12.3. To turn it on:
+
+```yaml
+service:
+  security.fips_mode: on
+```
+
+The agent then uses only the OpenSSL FIPS provider for cryptography. If that provider cannot be loaded, the agent stops with an error. FIPS mode needs OpenSSL 3.0 or later with the FIPS provider installed. The UBI image includes a provider, but the `-slim` image does not.
+
+!!! warning "Check the start-up log"
+    Releases up to and including 26.12.3 ignore this setting without an error. FIPS mode is active only if the log shows `[fips] OpenSSL FIPS mode enabled`.
+
+FIPS mode on its own does not make a deployment compliant. Check that the OpenSSL provider you use has a validation certificate that covers your platform.
 
 ### Compiler Security Flags (Enabled by Default)
 
@@ -153,7 +187,8 @@ All release builds are compiled with comprehensive security hardening:
 - **Buffer Size Protection** (`--param ssp-buffer-size=4`) - Protects buffers ≥4 bytes
 - **FORTIFY_SOURCE Level 2** (`-D_FORTIFY_SOURCE=2`) - Runtime bounds checking
 - **Integer Overflow Trapping** (`-ftrapv`) - Traps signed integer overflow
-- **Position Independent Executable** (PIE/ASLR) - Address space layout randomization
+
+The agent binary in the `-slim` image is also a Position Independent Executable (PIE), so its code is loaded at a random address. The binary in the UBI image is not.
 
 ### Linker Security (Linux)
 
@@ -162,7 +197,7 @@ All release builds are compiled with comprehensive security hardening:
 
 ### Attack Surface Reduction
 
-To minimize attack surface and binary size, the following 17 plugins are **disabled by default**:
+To minimise attack surface and binary size, the following 18 plugins, which upstream Fluent Bit enables, are **disabled by default**:
 
 #### Disabled Input Plugins (9 total)
 
@@ -184,7 +219,7 @@ To minimize attack surface and binary size, the following 17 plugins are **disab
 - `FLB_FILTER_NIGHTFALL` - Nightfall DLP scanning (vendor-specific)
 - `FLB_FILTER_WASM` - WebAssembly filter
 
-#### Disabled Output Plugins (3 total)
+#### Disabled Output Plugins (4 total)
 
 - `FLB_OUT_CALYPTIA` - Calyptia monitoring (vendor-specific)
 - `FLB_OUT_LOGDNA` - LogDNA/Mezmo service (vendor-specific)
@@ -194,10 +229,12 @@ To minimize attack surface and binary size, the following 17 plugins are **disab
 ### Additional Disabled Features
 
 - `FLB_STREAM_PROCESSOR` - SQL stream processing (reduces complexity)
-- `FLB_WASM` - WebAssembly runtime support
+- WebAssembly runtime support
 - `FLB_ZIG` - Zig language integration
 - `FLB_PROXY_GO` - Go plugin support
 - `FLB_SHARED_LIB` - Shared library build (static preferred)
 - `FLB_EXAMPLES` - Example binaries
-- `FLB_CHUNK_TRACE` - Debug chunk tracing
+- Debug chunk tracing
+
+The `-slim` image also leaves out the `exec` input plugin, because the image has no shell.
 

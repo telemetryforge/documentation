@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/security/vex.json",
+      "destination": "/agent/security/vex.json",
+      "permanent": true
+    }
+  ]
+}

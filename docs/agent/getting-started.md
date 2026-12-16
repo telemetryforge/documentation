@@ -26,7 +26,7 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     Optional: install a specific version:
 
     ```bash
-    ./install.sh --version 26.4.4
+    ./install.sh --version 26.12.3
     ```
 
     Verify installation:
@@ -86,7 +86,7 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     Optional: install a specific version:
 
     ```bash
-    ./install.sh --version 26.4.4
+    ./install.sh --version 26.12.3
     ```
 
     Verify installation:
@@ -182,9 +182,9 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     Container images are available at [https://ghcr.io/telemetryforge/agent](https://ghcr.io/telemetryforge/agent):
 
     - `ghcr.io/telemetryforge/agent:<VERSION>`: Universal Base Image (UBI)-based image
-    - `ghcr.io/telemetryforge/agent:<VERSION>-slim`: Debian-based image (closer to upstream Fluent Bit)
+    - `ghcr.io/telemetryforge/agent:<VERSION>-slim`: smaller distroless image based on Debian, with no shell (closer to upstream Fluent Bit)
 
-    Substitute `VERSION` with your required release, for example `26.6.1`.
+    Substitute `VERSION` with your required release, for example `26.12.3`.
 
     ## 2. Create a minimal YAML configuration
 
@@ -212,12 +212,15 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     ```bash
     docker run --rm -it \
         -v "$PWD/getting-started.yaml:/fluent-bit/etc/fluent-bit.yaml:ro" \
+        -v /var/log:/var/log:ro \
         <IMAGE> -c "/fluent-bit/etc/fluent-bit.yaml"
     ```
 
     Substitute `IMAGE` with your chosen image variant.
 
-    Remember to mount any log files, volumes, or credentials required by your input and output plugins.
+    The second `-v` option lets the agent read the host's log files. The UBI image runs as user ID 9876, so it can read only files that every user can read. Add `--user 0` if you need the others.
+
+    Remember to mount any other volumes or credentials required by your input and output plugins.
 
 ## Next steps
 

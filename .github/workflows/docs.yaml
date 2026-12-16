@@ -1,0 +1,31 @@
+name: Docs
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    name: PR - Build site
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the site and fail on warnings
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/docs --entrypoint sh \
+            ghcr.io/squidfunk/mkdocs-material@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38 \
+            -c "pip install -q -r requirements.txt && python3 -m mkdocs build --strict"
+        shell: bash
+
+  run-examples:
+    runs-on: ubuntu-latest
+    name: PR - Run examples
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run every example against the agent image
+        run: ./scripts/run-example.sh --all
+        shell: bash

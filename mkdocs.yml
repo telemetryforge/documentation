@@ -1,5 +1,5 @@
 site_name: Telemetry Forge Product Documentation
-site_url: https://telemetryforge.io
+site_url: https://docs.telemetryforge.io/
 nav:
   - Home: index.md
   - Telemetry Forge Agent:
@@ -13,6 +13,9 @@ nav:
       - Git Configuration Auto-Reload: agent/features/git-config-auto-reload.md
       - Hardening and Optimisation: agent/build-optimisations.md
       - AI filtering and routing: agent/features/llm-tagging.md
+    - Use Cases:
+      - Overview: agent/use-cases/index.md
+      - Keep a Log Burst Under Control: agent/use-cases/log-sampling.md
     - Security:
       - Overview: agent/security.md
       - CVE Information: agent/security/cves.md
@@ -23,13 +26,12 @@ nav:
     - fully-managed-logs/index.md
   - Fleet Manager:
     - fleet-manager/index.md
+    - Connect an Agent: fleet-manager/connect-agents.md
     - Core Concepts: fleet-manager/core-concepts.md
-    - Common Use Cases: fleet-manager/use-cases.md
     - Operations Guide: fleet-manager/operations-guide.md
-    - Comparisons:
-      - Overview: fleet-manager/comparisons/index.md
-      - Fleet Compatibility: fleet-manager/comparisons/fleet-compatibility.md
-      - Deployment and Lock-In: fleet-manager/comparisons/deployment-and-lock-in.md
+    - Common Use Cases: fleet-manager/use-cases.md
+    - GraphQL API: fleet-manager/api.md
+    - Comparison: fleet-manager/comparisons/index.md
 
 # These files are generated and used elsewhere so just ignore them in the navigation to prevent warnings
 not_in_nav: |
@@ -48,14 +50,20 @@ plugins:
         "build-optimisations.md": "agent/build-optimisations.md"
         "supported-platforms.md": "agent/supported-platforms.md"
         "version-mapping.md": "agent/version-mapping.md"
+        "features/index.md": "agent/features/index.md"
         "features/git-config-auto-reload.md": "agent/features/git-config-auto-reload.md"
         "features/log-sampling.md": "agent/features/log-sampling.md"
         "features/record-deduplication.md": "agent/features/record-deduplication.md"
         "security/cves.md": "agent/security/cves.md"
         "security/triaged.md": "agent/security/triaged.md"
+        "fleet-manager/comparisons/fleet-compatibility.md": "fleet-manager/comparisons/index.md"
+        "fleet-manager/comparisons/deployment-and-lock-in.md": "fleet-manager/comparisons/index.md"
 markdown_extensions:
   - pymdownx.details
-  - pymdownx.snippets
+  - admonition
+  - pymdownx.snippets:
+      # Fail the build if an embedded file is missing
+      check_paths: true
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
@@ -90,6 +98,7 @@ theme:
   features:
     - header.autohide
     - announce.dismiss
+    - content.code.copy
     - navigation.top
     - navigation.footer
     - navigation.tabs

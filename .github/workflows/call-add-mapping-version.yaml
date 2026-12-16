@@ -49,9 +49,7 @@ jobs:
             token: ${{ steps.get-secrets.outputs.github-pat }}
 
       - name: Install tools
-        run: |
-          curl -sSfL https://get.anchore.io/grype | sudo sh -s -- -b /usr/local/bin
-          curl -sSfL https://get.anchore.io/syft | sudo sh -s -- -b /usr/local/bin
+        run: ./scripts/security/install-tools.sh
         shell: bash
 
       - name: Ensure we authenticate the GH CLI
