@@ -78,7 +78,8 @@ for dir in "$TRIAGED_DIR"/*/; do
 		# We need to take the final status in the statement array
 		STATUS=$(jq -r '.statements[-1].status' "$MERGED_VEX_FILE")
 		# Also take the impact statement to add to the markdown, if present.
-		IMPACT_STATEMENT=$(jq -r '.statements[-1].impact_statement' "$MERGED_VEX_FILE")
+		# An "affected" status has an action statement instead, which says what users should do.
+		IMPACT_STATEMENT=$(jq -r '.statements[-1] | .impact_statement // .action_statement // "" | gsub("\\s+"; " ") | sub("^ "; "") | sub(" $"; "")' "$MERGED_VEX_FILE")
 
 		echo "CVE: $CVE_ID, Status: $STATUS"
 
@@ -89,7 +90,7 @@ for dir in "$TRIAGED_DIR"/*/; do
 		fi
 
 		# Validate STATUS value
-		if [[ ! $STATUS =~ ^(fixed|not_affected|under_investigation|will_not_fix)$ ]]; then
+		if [[ ! $STATUS =~ ^(not_affected|affected|fixed|under_investigation)$ ]]; then
 			echo "ERROR: Invalid status value: $STATUS. Skipping."
 			exit 1
 		fi
@@ -100,15 +101,13 @@ for dir in "$TRIAGED_DIR"/*/; do
 		STATUS=$(echo "$STATUS" | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) tolower(substr($i,2))}1')
 		echo "Formatted Status: $STATUS"
 
-		# If IMPACT_STATEMENT is null or empty, set to a default message
-		if [ -z "$IMPACT_STATEMENT" ] || [ "$IMPACT_STATEMENT" == "null" ]; then
+		# If IMPACT_STATEMENT is empty, set to a default message
+		if [ -z "$IMPACT_STATEMENT" ]; then
 			IMPACT_STATEMENT="No additional information provided."
 		else
 			# Escape pipe characters in the impact statement for markdown table
 			IMPACT_STATEMENT=${IMPACT_STATEMENT//|/\\|}
 		fi
-		# Trim leading and trailing whitespace from impact statement
-		IMPACT_STATEMENT=$(echo "$IMPACT_STATEMENT" | xargs)
 		# Limit impact statement to 200 characters for readability
 		if [ ${#IMPACT_STATEMENT} -gt 200 ]; then
 			IMPACT_STATEMENT="${IMPACT_STATEMENT:0:197}..."
@@ -130,6 +129,14 @@ if [ -z "$vex_files" ]; then
 	echo "ERROR: No vex.json files found in $TRIAGED_DIR subdirectories"
 	exit 1
 fi
-echo "$vex_files" | xargs vexctl merge --author "$AUTHOR" | tee "$COMBINED_VEX_FILE"
+# Publish only the latest statement for each CVE and product. Grype keeps showing a CVE as long as
+# the feed still has an earlier "under_investigation" statement for it, whatever the later one says.
+# vexctl puts the statements for each CVE in date order.
+# shellcheck disable=SC2016
+LATEST_STATEMENTS='.statements |= (. as $all | [range(length) as $i | $all[$i]
+	| select([.products[]["@id"]]
+		- [$all[$i + 1:][] | select(.vulnerability.name == $all[$i].vulnerability.name) | .products[]["@id"]]
+		| length > 0)])'
+echo "$vex_files" | xargs vexctl merge --author "$AUTHOR" | jq "$LATEST_STATEMENTS" | tee "$COMBINED_VEX_FILE"
 
 echo "Combined VEX file generated at $COMBINED_VEX_FILE"

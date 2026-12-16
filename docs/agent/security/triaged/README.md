@@ -1,72 +1,82 @@
 # Security triage process
 
-Within this folder should be the output of triaging a CVE, each CVE should have a dedicated folder named by the CVE with all relevant files inside it.
-We take these files to generate documentation and the VEX output feeds for customers.
+Each CVE we triage has its own folder here, named after the CVE, holding the [OpenVEX](https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md) (Vulnerability Exploitability eXchange) statements for it.
+We use these files to generate the [list of triaged CVEs](../triaged.md) and the [VEX feed](../vex.json) for customers.
 
-## Example
+The files named `*.vex.json` are written by hand. Everything else is generated, so do not edit `vex.json` or `triaged.md`.
 
-Using CVE-2023-2953 as an example, we do the following:
+## Before you start
 
-1. Create a new directory: `mkdir -p docs/security/triaged/CVE-2023-2953`.
-2. Ensure `vexctl` is installed/updated and runnable: <https://edu.chainguard.dev/open-source/sbom/getting-started-openvex-vexctl/#installing-vexctl>.
-3. If a CVE is non-trivial we should mark it as under investigation first:
+Install `vexctl` ([instructions](https://github.com/openvex/vexctl#installing)) and `jq`. Run all commands from the root of this repository.
+
+## Choose the product
+
+A scanner applies a statement only if the product matches the image it scans. The product is `pkg:oci/` followed by the last part of the image name:
+
+| Image | Product |
+| --- | --- |
+| `ghcr.io/telemetryforge/agent`, including the `-slim` tags | `pkg:oci/agent` |
+| `fluent/fluent-bit` and `ghcr.io/fluent/fluent-bit` | `pkg:oci/fluent-bit` |
+
+These products have no version, so a statement covers every tag of the image. Check that it is true for all the versions we support, and for the `-slim` image.
+To cover both images, repeat the `--product` option.
+
+## Triage a CVE
+
+This example uses CVE-2023-2953.
+
+1. Create a folder for the CVE:
 
     ```shell
-    cd docs/security/triaged/CVE-2023-2953
+    mkdir -p docs/agent/security/triaged/CVE-2023-2953
+    ```
+
+2. If the answer needs more work, first record that we are looking at it:
+
+    ```shell
     vexctl create --product="pkg:oci/fluent-bit" \
                 --vuln="CVE-2023-2953" \
                 --status="under_investigation" \
                 --author="info@telemetryforge.io" \
-                 | tee investigation.vex.json
+                 | tee docs/agent/security/triaged/CVE-2023-2953/investigation.vex.json
     ```
 
-4. At this point we can generate our output documents if required (see below).
-5. Once triaged, we can again use `vexctl` to indicate it can be ignored for our agent versions:
+    You can [generate the documents](#generate-the-documents) now to publish this status.
+
+3. Once you know the answer, record it in a second file:
 
     ```shell
-    cd docs/security/triaged/CVE-2023-2953
     vexctl create --product="pkg:oci/fluent-bit" \
                 --vuln="CVE-2023-2953" \
                 --status="not_affected" \
                 --justification="vulnerable_code_not_in_execute_path" \
                 --author="info@telemetryforge.io" \
                 --impact-statement="Fluent Bit does not use this component directly or in the way affected in the CVE." \
-                 | tee triaged.vex.json
+                 | tee docs/agent/security/triaged/CVE-2023-2953/triaged.vex.json
     ```
 
-    Note that we use the `oci/fluent-bit` pURL which will target any image ending in `fluent-bit`, the full pURL spec lets you specify registry and other information: <https://github.com/package-url/purl-spec>.
+    - The status must be `not_affected`, `affected`, `fixed` or `under_investigation`.
+    - For `affected`, replace `--justification` and `--impact-statement` with `--action-statement`, which tells customers what to do.
+    - The justification must be one of the [values in the specification](https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md#status-justifications).
+    - The impact statement is shown to customers, so say plainly why the CVE does not affect them. The list of triaged CVEs cuts it at 200 characters.
 
-    For justification you must use one of the expected values: <https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md#status-justifications>.
-    The impact statement is freeform text and will be what we display for user-readable documentation so ensure it is well written and helpful for users.
-
-    Refer to the `vexctl` [documentation](https://edu.chainguard.dev/open-source/sbom/getting-started-openvex-vexctl/) for more details.
-
-6. Now, we can generate our output documents.
-
-## Generation process
-
-To generate the output documents we run the `scripts/security/generate-vex-output.sh` script.
-
-The generation process will loop through all CVE directories and merge any VEX files found into a single one:
+## Generate the documents
 
 ```shell
-cd docs/security/triaged/CVE-2023-2953
-vexctl merge --author="info@telemetryforge.io" \
-            investigation.vex.json \
-            triaged.vex.json | tee vex.json
+./scripts/security/generate-vex-output.sh
 ```
 
-From these we then create a top-level VEX feed/file of everything.
+For each CVE, the script merges the `*.vex.json` files into `vex.json` and adds the latest status to `triaged.md`. It then puts the latest statement for every CVE into the feed, `docs/agent/security/vex.json`.
 
-Ensure all new files are added to Git.
+Add all new and changed files to Git.
 
-## Testing
+## Test the feed
 
-We can use the VEX document locally to run with Trivy or Grype:
+Scan an affected image with and without the feed:
 
 ```shell
-trivy image fluent/fluent-bit:4.0.9 --vex docs/security/vex.json
-grype fluent/fluent-bit:4.0.9 --vex docs/security/vex.json
+grype fluent/fluent-bit:4.0.9
+grype fluent/fluent-bit:4.0.9 --vex docs/agent/security/vex.json
 ```
 
-In each case, neither should show the presence of CVE-2023-2953.
+The first scan lists CVE-2023-2953 and the second does not. Trivy also accepts the feed with its own `--vex` option.
