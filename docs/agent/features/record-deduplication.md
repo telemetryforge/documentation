@@ -2,11 +2,6 @@
 
 The `dedup` processor removes repeated log records at the source, before they are sent downstream. It keeps a hash of each record it has seen in a local RocksDB database, and drops any record with the same hash until the time to live (TTL) expires.
 
-!!! danger "Data loss in releases up to and including 26.12.3"
-    If the last record in a batch is a duplicate, these releases drop **every** record in that batch, including the unique ones. We confirmed this on versions 25.10.24, 26.4.4, 26.7.3, 26.11.5, 26.12.1 and 26.12.3.
-
-    Do not use `dedup` on logs you need to keep until you run a later release that fixes this.
-
 ## When to use it
 
 Deduplication helps when:
@@ -76,8 +71,6 @@ Two of the four records are kept:
 {"date":1797431770.115533,"level":"info","message":"ready","timestamp":"10:00:04","trace_id":"d4"}
 ```
 
-This example is safe on 26.12.3 only because the last record in the batch is unique.
-
 ## Configuration parameters
 
 | Parameter | Type | Default | Description |
@@ -108,22 +101,11 @@ processors:
 
 A string holds one name or one pattern, and is not split on commas or spaces. Use a list for several.
 
-!!! warning "Lists need a release later than 26.12.3"
-    In releases up to and including 26.12.3, the list form is accepted but has no effect, and neither does setting both options together. Use one `ignore_regexes` string that covers every field, as in the quick example.
-
-    A list also makes 26.12.3 crash after `--dry-run`, and when a hot reload is rejected because the new configuration has an error. The string form does not.
-
 The time that Fluent Bit assigns to the record (`date` in the output above) is not part of the comparison, so you do not need to ignore it.
-
-!!! warning "Nested fields need a release later than 26.12.3"
-    In releases up to and including 26.12.3, only top-level names work. `kubernetes.pod_id` has no effect, but `kubernetes` ignores the whole object.
 
 ### Restarts
 
 A record that was seen before a restart is still a duplicate afterwards, until its `ttl` expires.
-
-!!! warning "State is lost on restart up to and including 26.12.3"
-    These releases start with an empty database each time, so a record sent before a restart is sent again if it is read again.
 
 ## Metrics
 
@@ -186,6 +168,7 @@ The record that is kept still has its own `kubernetes` metadata, but the copies 
 
 ## Known limitations
 
+- **Whole batches can be lost.** In agent 26.12.3 and earlier, if the last record in a batch is a duplicate, every record in that batch is dropped.
 - **Regular expressions match top-level field names only.** To ignore a nested field, use `ignore_fields`.
 - **State is not shared.** Duplicates are found only within one processor. Two inputs, or two agents, reading the same source each send their own copy.
 - **Retries after the input are not covered.** A duplicate created by an output that retries a delivery is not removed.

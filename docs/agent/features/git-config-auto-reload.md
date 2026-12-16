@@ -58,9 +58,6 @@ The directory is created if it does not exist, and the agent user must be able t
 
 If you change `path` in the bootstrap file and restart the agent, the newly configured file is loaded.
 
-!!! warning "Use a new `config_dir` for each change up to and including 26.12.3"
-    These releases save the plugin settings in `config_dir` the first time they run, and use the saved copy after every reload. Later changes to `repo`, `ref`, `path` or `poll_interval` in the bootstrap file are then ignored. To change them, point `config_dir` at a new, empty directory and restart the agent.
-
 ## One configuration for each environment
 
 Give each environment its own branch, and set the interval to suit:
@@ -96,10 +93,7 @@ customs:
 
 Set `GIT_TOKEN` in the agent's environment so that the token is not stored in the bootstrap file. Use a token that can only read this one repository. The clone in `config_dir` still contains the token.
 
-!!! danger "The token is visible in the metrics"
-    The `fluentbit_git_config_info` metric shows the full repository URL, including the token, in its `repo` label. The HTTP server has no authentication, so anyone who can reach its port can read the token.
-
-    If you use a token, set `http_listen: 127.0.0.1` or leave `http_server` off, and drop this metric before you send metrics anywhere. The token is masked in the agent log.
+The `repo` label of the `fluentbit_git_config_info` metric shows the repository URL with its token, and the HTTP server has no authentication. If you use a token, set `http_listen: 127.0.0.1` or leave `http_server` off, and drop this metric before you send metrics anywhere.
 
 Secure Shell (SSH) URLs, such as `git@github.com:myorg/private-repo.git`, do not work at present. The agent does not offer a key to the server, so every check fails with `failed to get remote SHA`.
 
@@ -123,18 +117,14 @@ The agent starts with the bootstrap configuration again. After one `poll_interva
 | Problem | What happens |
 | ------- | ------------ |
 | The file has an error that is found when it is read, such as an unknown plugin or option | The agent keeps running the previous configuration, and tries the new one again at every interval until you push a fix |
-| The same error, in a file that uses `llm_tag` or the list options of `dedup` | **The agent crashes.** See the warning below. |
 | The file can be read, but a plugin cannot start, for example because a parser is missing | **The agent stops** |
 | The agent restarts while the latest commit has an unknown plugin or option | The agent runs the bootstrap configuration until you push a fix |
 | The file at `path` is missing | The agent logs `failed to extract config file`, keeps running the previous configuration and tries again at every interval |
 | The repository cannot be reached | The agent logs `failed to get remote SHA`, keeps running the previous configuration and tries again at every interval |
 
-!!! danger "A bad commit can stop every agent that follows the branch"
-    If the new file has an error and also uses the [`llm_tag`](llm-tagging.md) filter, or [`dedup`](record-deduplication.md#ignoring-fields) with `ignore_fields` or `ignore_regexes` as a list, the agent crashes with `free(): invalid pointer` and does not keep the previous configuration. We confirmed this on 26.12.3.
+If the agent stops again after a restart, push a fix, then restart the agent with an empty `config_dir`.
 
-    The agent loads the same file again after a restart, so it crashes again after one `poll_interval`. To recover, push a fix and restart the agent with an empty `config_dir`.
-
-    Try each change on a test branch, with an agent that you can afford to lose, before you merge it to a production branch.
+Try each change on a test branch before you merge it to a production branch.
 
 Check each change before you merge it, for example in continuous integration (CI):
 

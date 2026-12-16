@@ -2,9 +2,6 @@
 
 Use this guide to change what many agents do by merging a pull request. You get one Git repository with a branch for each environment, checks that run before a change is merged, and agents that load each new commit without a restart.
 
-!!! warning "Known fault: one commit can stop every agent on a branch"
-    In released agents, tested on 26.12.3, a committed file whose plugin cannot start stops the agent, and reverting the commit does not bring it back. Run the [check in this guide](#check-every-change) on every change, and read [Recover from a bad commit](#recover-from-a-bad-commit) before you use this in production.
-
 ## Problem
 
 You run agents in staging and production. Changing their configuration by hand is slow, the hosts drift apart, and a mistake reaches production without anyone else seeing it.
@@ -190,26 +187,18 @@ Revert the commit on `staging`, then promote the revert like any other change. O
 | The file is missing, or the server cannot be reached | Keeps the previous configuration | Restore the file or the server |
 | A plugin cannot start, such as an undefined parser | **Stops**, and stops again on every restart | Revert the commit, then empty `config_dir` |
 
-!!! danger "A plugin that cannot start stops the agent"
-    The agent exits, and loads the same saved file again on every start, before it checks Git. Reverting the commit and restarting does not help. Revert the commit, then empty `config_dir` on each affected agent:
+When a plugin cannot start, the agent loads the same saved file again on every start, before it checks Git. Reverting the commit and restarting is not enough. Revert the commit, then empty `config_dir` on each affected agent:
 
-    ```bash
-    docker rm -f agent
-    docker volume rm git-config
-    ```
+```bash
+docker rm -f agent
+docker volume rm git-config
+```
 
-    Then create the volume and start the agent again, as in [Credentials](#credentials). Do not remove the Fleet Manager session volume.
-
-    A fix is planned, but no release has it yet. With the fix, the agent will still stop, and when your service manager or restart policy starts it again it will return to the last configuration that worked, or to `agent.yaml` if there is none. It will not try the failed commit again, even if the cause was temporary: a revert or another new commit is picked up as usual.
-
-A rejected file that uses `llm_tag` or the list options of `dedup` can also [crash the agent](../features/git-config-auto-reload.md#if-a-new-configuration-is-wrong).
+Then create the volume and start the agent again, as in [Credentials](#credentials). Do not remove the Fleet Manager session volume.
 
 ## Change Where an Agent Looks
 
-Empty `config_dir` whenever you change `agent.yaml`, then restart the agent.
-
-!!! warning "Otherwise the old settings come back"
-    Released agents save the `customs` section in `config_dir` the first time they run, and use the saved copy after each reload. A new `path` is logged, but the old file is loaded ([agent issue 274](https://github.com/telemetryforge/agent/issues/274)). Changes to Fleet Manager settings in `agent.yaml`, such as labels, are saved in the same way. A fix is planned.
+Empty `config_dir` whenever you change `agent.yaml`, then restart the agent. Otherwise the agent goes back to the `customs` settings it saved the first time it ran, including `path` and the Fleet Manager labels.
 
 One repository with a branch for each environment avoids this in normal use, because `path` never changes and each host keeps its branch.
 
@@ -235,7 +224,7 @@ It uses this agent image:
 --8<-- "examples/gitops-fleet/expected.txt"
 ```
 
-The two bad changes are pushed even though the check fails, to show what would happen without it. The `staging agent stopped` lines show the fault described above.
+The two bad changes are pushed even though the check fails, to show what would happen without it. The `staging agent stopped` lines show what happens when a [plugin cannot start](#recover-from-a-bad-commit).
 
 ## Tuning
 
