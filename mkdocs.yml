@@ -17,6 +17,7 @@ nav:
       - Overview: agent/use-cases/index.md
       - Keep a Log Burst Under Control: agent/use-cases/log-sampling.md
       - Manage Agent Configuration With Git: agent/use-cases/gitops-fleet.md
+      - Send Kubernetes Logs to OpenSearch: agent/use-cases/kubernetes-opensearch.md
     - Security:
       - Overview: agent/security.md
       - CVE Information: agent/security/cves.md

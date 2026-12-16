@@ -1,0 +1,74 @@
+# A single OpenSearch node for this guide. Do not use it in production.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opensearch
+  namespace: logging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opensearch
+  template:
+    metadata:
+      labels:
+        app: opensearch
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: opensearch
+          image: mirror.gcr.io/opensearchproject/opensearch:3.3.2
+          ports:
+            - containerPort: 9200
+          env:
+            - name: discovery.type
+              value: single-node
+            - name: node.store.allow_mmap
+              value: "false"
+            - name: OPENSEARCH_JAVA_OPTS
+              value: -Xms512m -Xmx512m
+            - name: DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI
+              value: "true"
+            - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opensearch-admin
+                  key: password
+            # Serve HTTPS with our certificate instead of the demonstration one
+            - name: plugins.security.ssl.http.pemcert_filepath
+              value: certs/tls.crt
+            - name: plugins.security.ssl.http.pemkey_filepath
+              value: certs/tls.key
+            - name: plugins.security.ssl.http.pemtrustedcas_filepath
+              value: certs/ca.crt
+          volumeMounts:
+            - name: certs
+              mountPath: /usr/share/opensearch/config/certs
+              readOnly: true
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - >-
+                  curl -sf --cacert config/certs/ca.crt
+                  -u "admin:$OPENSEARCH_INITIAL_ADMIN_PASSWORD"
+                  https://opensearch.logging.svc.cluster.local:9200/_cluster/health
+            periodSeconds: 5
+      volumes:
+        - name: certs
+          secret:
+            secretName: opensearch-server-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opensearch
+  namespace: logging
+spec:
+  # The readiness probe calls the service name before the pod is ready
+  publishNotReadyAddresses: true
+  selector:
+    app: opensearch
+  ports:
+    - port: 9200
