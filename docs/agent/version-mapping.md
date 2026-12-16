@@ -6,6 +6,7 @@ The following shows the underlying open source software (OSS) version of [Fluent
 
 | Agent Version | OSS Version Base |
 | ------------- | ---------------- |
+| 26.12.3 | 4.2.4 |
 | 26.12.1 | 4.2.4 |
 | 26.11.* | 4.2.4 |
 | 26.7.* | 4.2.4 |

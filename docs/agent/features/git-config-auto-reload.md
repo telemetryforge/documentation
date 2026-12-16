@@ -1,93 +1,17 @@
 # Git Configuration Auto-Reload
 
-The `git_config` custom plugin enables automatic configuration reloading by monitoring a Git repository for changes. When changes are detected, Fluent Bit automatically reloads its configuration without manual intervention or service restarts.
+The `git_config` custom plugin keeps an agent's configuration in step with a Git repository. It checks a branch at a regular interval and, when there is a new commit, reloads the agent with the configuration file from that commit. The agent process is not restarted.
 
-## Overview
+## Quick example
 
-This plugin continuously polls a Git repository at a configurable interval. When it detects that the remote repository's commit SHA has changed, it:
-
-1. Syncs the repository to a local clone
-2. Extracts the specified configuration file
-3. Triggers a hot-reload of Fluent Bit with the new configuration
-
-State is persisted between restarts, preventing unnecessary reloads when Fluent Bit restarts with an unchanged configuration.
-
-The plugin also exposes Prometheus-compatible metrics for monitoring repository polling and reload operations.
-
-## Configuration Options
-
-| Parameter | Type | Required | Default | Description |
-| --------- | ---- | -------- | ------- | ----------- |
-| `repo` | String | Yes | - | Git repository URL (HTTPS, SSH, or file://) |
-| `ref` | String | No | `main` | Git reference: branch name, tag, or commit SHA |
-| `path` | String | Yes | - | Path to configuration file within the repository |
-| `config_dir` | String | No | `/tmp/fluentbit-git-repo` | Local directory for git clone and state storage |
-| `poll_interval` | Integer | No | `60` | Polling interval in seconds to check for updates |
-
-The Git repository URL. Supports multiple protocols:
-
-- **HTTPS**: `https://github.com/user/repo.git`
-- **SSH**: `git@github.com:user/repo.git`
-- **Local file**: `file:///path/to/repo`
-
-For private repositories:
-
-- **HTTPS**: Use personal access tokens in the URL: `https://token@github.com/user/repo.git`
-- **SSH**: Configure SSH keys in `~/.ssh/` (requires `id_rsa` or `id_ed25519`)
-
-### `ref`
-
-The Git reference to track. Can be:
-
-- **Branch name**: `main`, `develop`, `production`
-- **Tag**: `v1.0.0`, `release-2024`
-- **Commit SHA**: `abc123def456...` (full or short SHA)
-
-The plugin monitors this reference for changes. When the commit SHA at this ref changes, a reload is triggered.
-
-#### `path`
-
-Path to the configuration file within the repository, relative to the repository root.
-
-Examples:
-
-- `fluent-bit.yaml`
-- `config/production.yaml`
-- `environments/prod/fluent-bit.conf`
-
-#### `config_dir`
-
-Local directory where:
-
-- The Git repository is cloned
-- SHA-based configuration files are stored
-- The state file (`.last_sha`) is stored
-
-The directory will be created if it doesn't exist. Must be writable by the Fluent Bit process.
-
-#### `poll_interval`
-
-How frequently (in seconds) to check the remote repository for changes.
-
-Recommended values:
-
-- **Development/Testing**: 5-10 seconds
-- **Production**: 60-300 seconds
-
-## Example Configurations
-
-### Example 1: Monitor Branch (Basic)
-
-Monitor the `main` branch of a public HTTPS repository with default settings:
+The agent starts with a small bootstrap configuration that says where the real one is:
 
 ```yaml
 service:
   flush: 1
-  daemon: off
   log_level: info
+  # Only needed to read the metrics
   http_server: on
-  http_listen: 0.0.0.0
-  http_port: 2020
 
 customs:
   - name: git_config
@@ -98,153 +22,165 @@ customs:
     poll_interval: 60
 ```
 
-**Use case**: Track the latest configuration on the main branch. Any commits pushed to `main` will trigger a reload within 60 seconds.
+Change `repo`, `ref` and `path` to your own repository. The file at `path` is a normal Fluent Bit YAML configuration, with its own `service` and `pipeline` sections. It does not need a `customs` section, because the plugin adds the one from the bootstrap file.
 
-### Example 2: Monitor Specific Commit SHA
+There is no check at start-up. The first one happens after `poll_interval`, so with the configuration above the agent runs the bootstrap configuration for its first 60 seconds. If you need logs to be collected during that time, add a `pipeline` section to the bootstrap file.
 
-Pin to a specific commit SHA and poll frequently for development:
+When the first commit is loaded, the log shows:
 
-```yaml
-service:
-  flush: 1
-  daemon: off
-  log_level: debug
-  http_server: on
-  http_listen: 0.0.0.0
-  http_port: 2020
-
-customs:
-  - name: git_config
-    repo: https://github.com/myorg/configs.git
-    ref: a3f5c89d124b3e567890abcdef123456789abcde
-    path: config/development.yaml
-    config_dir: /var/lib/fluent-bit/git-clone
-    poll_interval: 10
+```text
+[ info] [input:git_config:git_config.0] new commit detected: d4ae6b0 (previous: (none))
+[ info] [reload] successful reload done.
+[ info] [input:git_config:git_config.0] committed reloaded configuration
 ```
 
-**Use case**: Lock configuration to a specific tested commit during development. Fast polling (10s) enables quick iteration. Update `ref` to a new commit SHA to deploy changes.
+## Configuration options
 
-### Example 3: Monitor with Custom Polling Interval
+| Parameter | Type | Required | Default | Description |
+| --------- | ---- | -------- | ------- | ----------- |
+| `repo` | String | Yes | - | Repository URL: `https://`, `http://` or `file://` |
+| `ref` | String | No | `main` | Branch name |
+| `path` | String | Yes | - | Path to the YAML configuration file, from the repository root |
+| `config_dir` | String | No | `/tmp/fluentbit-git`, or `C:\ProgramData\fluentbit-git` on Windows | Local directory for the clone and the plugin's state |
+| `poll_interval` | Integer | No | `60` | Seconds between checks |
 
-Adjust polling frequency based on environment needs:
+### `ref`
+
+Only branch names work. With a tag or a commit SHA, every check fails with `failed to get remote SHA` and no configuration is loaded.
+
+To control when a change reaches an environment, use one branch per environment, such as `staging` and `production`, and merge between them. To go back to an earlier configuration, revert the commit on the branch.
+
+### `config_dir`
+
+The directory is created if it does not exist, and the agent user must be able to write to it. The container image based on Universal Base Image (UBI) runs as user ID 9876, which cannot write to `/var/lib`. Mount a volume that this user can write to if you want the state to outlive the container.
+
+`/tmp` may be cleared when the host restarts. Use a permanent directory in production.
+
+If you change `path` in the bootstrap file and restart the agent, the newly configured file is loaded.
+
+!!! warning "Use a new `config_dir` for each change up to and including 26.12.3"
+    These releases save the plugin settings in `config_dir` the first time they run, and use the saved copy after every reload. Later changes to `repo`, `ref`, `path` or `poll_interval` in the bootstrap file are then ignored. To change them, point `config_dir` at a new, empty directory and restart the agent.
+
+## One configuration for each environment
+
+Give each environment its own branch, and set the interval to suit:
 
 ```yaml
 service:
   flush: 1
-  daemon: off
   log_level: info
   http_server: on
-  http_listen: 0.0.0.0
-  http_port: 2020
 
 customs:
   - name: git_config
-    repo: https://github.com/myorg/configs.git
+    repo: https://github.com/myorg/fluent-bit-configs.git
     ref: production
     path: fluent-bit.yaml
     config_dir: /var/lib/fluent-bit/git-config
-    poll_interval: 300  # Check every 5 minutes
-
-pipeline:
-  outputs:
-    - name: stdout
-      match: '*'
+    poll_interval: 300
 ```
 
-**Use case**: Production environment with infrequent configuration changes. Slower polling (300s) reduces network overhead while still detecting updates within an acceptable timeframe.
+You can also use one branch with a file for each operating system. See [GitOps multi-platform example](environment-variables.md#gitops-multi-platform-example).
 
-## How It Works
+## Private repositories
 
-### State Persistence
+Put an access token in the URL:
 
-The plugin stores the last processed commit SHA in a state file:
-
-```shell
-{config_dir}/.last_sha
+```yaml
+customs:
+  - name: git_config
+    repo: https://x-access-token:${GIT_TOKEN}@github.com/myorg/private-repo.git
+    ref: main
+    path: fluent-bit.yaml
 ```
 
-This state file:
+Set `GIT_TOKEN` in the agent's environment so that the token is not stored in the bootstrap file. Use a token that can only read this one repository. The clone in `config_dir` still contains the token.
 
-- Persists across Fluent Bit restarts
-- Prevents unnecessary reloads when restarting with unchanged configuration
-- Contains a 40-character SHA-1 commit hash
+!!! danger "The token is visible in the metrics"
+    The `fluentbit_git_config_info` metric shows the full repository URL, including the token, in its `repo` label. The HTTP server has no authentication, so anyone who can reach its port can read the token.
 
-### Hot Reload Process
+    If you use a token, set `http_listen: 127.0.0.1` or leave `http_server` off, and drop this metric before you send metrics anywhere. The token is masked in the agent log.
 
-When a configuration change is detected:
+Secure Shell (SSH) URLs, such as `git@github.com:myorg/private-repo.git`, do not work at present. The agent does not offer a key to the server, so every check fails with `failed to get remote SHA`.
 
-1. **Sync**: Clone or pull the latest changes from the repository
-2. **Extract**: Read the specified configuration file from the repository
-3. **Write**: Write the configuration to `{config_dir}/{sha}.yaml`
-4. **Save State**: Update `.last_sha` with the new commit SHA
-5. **Reload**: Send `SIGHUP` signal (Unix) or `CTRL_BREAK` event (Windows) to trigger Fluent Bit reload
-6. **Pause**: Collector is paused during reload to prevent conflicts
+## How it works
 
-### Change Detection
+At each interval the plugin compares the latest commit on the branch with the commit it last loaded. If they differ, it:
 
-The plugin uses Git commit SHAs for change detection:
+1. Clones the repository, or fetches the latest changes
+2. Saves the file at `path` in `config_dir`, with the `customs` section from the bootstrap file added
+3. Starts a hot reload, using the `SIGHUP` signal, or `CTRL_BREAK` on Windows
+4. At the next interval, records the new configuration as the current one
 
-- Fetches the commit SHA at the specified `ref`
-- Compares with the last processed SHA from state file
-- If different, triggers sync and reload
+Any new commit on the branch causes a reload, even if the file at `path` did not change.
 
-This approach works with:
+### After a restart
 
-- Branch updates (SHA changes when new commits are pushed)
-- Tag updates (if tag is moved to a different commit)
-- Direct SHA monitoring (only reloads if you manually update the `ref` parameter)
+The agent starts with the bootstrap configuration again. After one `poll_interval`, it loads the last configuration it saved, and then checks for new commits as usual. This second step does not need the repository to be available.
 
-## Metrics and Monitoring
+### If a new configuration is wrong
 
-The plugin exposes Prometheus-compatible metrics for monitoring repository polling and reload operations.
+| Problem | What happens |
+| ------- | ------------ |
+| The file has an error that is found when it is read, such as an unknown plugin or option | The agent keeps running the previous configuration, and tries the new one again at every interval until you push a fix |
+| The same error, in a file that uses `llm_tag` or the list options of `dedup` | **The agent crashes.** See the warning below. |
+| The file can be read, but a plugin cannot start, for example because a parser is missing | **The agent stops** |
+| The agent restarts while the latest commit has an unknown plugin or option | The agent runs the bootstrap configuration until you push a fix |
+| The file at `path` is missing | The agent logs `failed to extract config file`, keeps running the previous configuration and tries again at every interval |
+| The repository cannot be reached | The agent logs `failed to get remote SHA`, keeps running the previous configuration and tries again at every interval |
 
-### Available Metrics
+!!! danger "A bad commit can stop every agent that follows the branch"
+    If the new file has an error and also uses the [`llm_tag`](llm-tagging.md) filter, or [`dedup`](record-deduplication.md#ignoring-fields) with `ignore_fields` or `ignore_regexes` as a list, the agent crashes with `free(): invalid pointer` and does not keep the previous configuration. We confirmed this on 26.12.3.
+
+    The agent loads the same file again after a restart, so it crashes again after one `poll_interval`. To recover, push a fix and restart the agent with an empty `config_dir`.
+
+    Try each change on a test branch, with an agent that you can afford to lose, before you merge it to a production branch.
+
+Check each change before you merge it, for example in continuous integration (CI):
+
+```bash
+docker run --rm -v "$PWD:/config:ro" \
+  ghcr.io/telemetryforge/agent:26.12.3 -c /config/fluent-bit.yaml --dry-run
+```
+
+This prints `configuration test is successful` and exits with code 0 if the file can be read. Two limits apply:
+
+- It does not start the plugins, so it does not find problems such as a missing parser.
+- In 26.12.3, it crashes after the test if the file uses `llm_tag` or the list options of `dedup`. The message is still correct, but the exit code is 127 even for a valid file. For these files, check for the message and not the exit code.
+
+## Metrics
+
+Metrics need `http_server: on` in the configuration that is running, so add it to the file in your repository too. They are available only from the version 2 endpoint:
+
+```bash
+curl -s http://localhost:2020/api/v2/metrics/prometheus | grep fluentbit_git_config
+```
 
 | Metric | Type | Labels | Description |
 | ------ | ---- | ------ | ----------- |
-| `fluentbit_git_config_last_poll_timestamp_seconds` | Gauge | `name` | Unix timestamp of the last repository poll |
-| `fluentbit_git_config_last_reload_timestamp_seconds` | Gauge | `name` | Unix timestamp of the last configuration reload |
-| `fluentbit_git_config_poll_errors_total` | Counter | `name` | Total number of repository poll errors |
-| `fluentbit_git_config_sync_errors_total` | Counter | `name` | Total number of git sync errors |
-| `fluentbit_git_config_info` | Gauge | `sha`, `repo` | Plugin information with current SHA and repository |
-
-### Accessing Metrics
-
-Metrics are automatically exposed when the HTTP server is enabled. Access them at the `/api/v1/metrics/prometheus` endpoint:
-
-```bash
-curl http://localhost:2020/api/v1/metrics/prometheus
-```
+| `fluentbit_git_config_last_poll_timestamp_seconds` | Gauge | `name` | Time of the last successful check |
+| `fluentbit_git_config_last_reload_timestamp_seconds` | Gauge | `name` | Time of the last reload attempt |
+| `fluentbit_git_config_poll_errors_total` | Counter | `name` | Failed checks |
+| `fluentbit_git_config_sync_errors_total` | Counter | `name` | Failed clones or fetches |
+| `fluentbit_git_config_info` | Gauge | `sha`, `repo` | Commit that was current when the plugin started, and the repository URL |
 
 Example output:
 
 ```text
-# HELP fluentbit_git_config_last_poll_timestamp_seconds Unix timestamp of last repository poll
-# TYPE fluentbit_git_config_last_poll_timestamp_seconds gauge
-fluentbit_git_config_last_poll_timestamp_seconds{name="git_config.0"} 1696349234
-
-# HELP fluentbit_git_config_last_reload_timestamp_seconds Unix timestamp of last configuration reload
-# TYPE fluentbit_git_config_last_reload_timestamp_seconds gauge
-fluentbit_git_config_last_reload_timestamp_seconds{name="git_config.0"} 1696349234
-
-# HELP fluentbit_git_config_poll_errors_total Total number of repository poll errors
-# TYPE fluentbit_git_config_poll_errors_total counter
-fluentbit_git_config_poll_errors_total{name="git_config.0"} 0
-
-# HELP fluentbit_git_config_sync_errors_total Total number of git sync errors
-# TYPE fluentbit_git_config_sync_errors_total counter
-fluentbit_git_config_sync_errors_total{name="git_config.0"} 0
-
-# HELP fluentbit_git_config_info Git config plugin info
-# TYPE fluentbit_git_config_info gauge
-fluentbit_git_config_info{sha="abc123def",repo="https://github.com/myorg/configs.git"} 1
+fluentbit_git_config_poll_errors_total{name="git_config.1"} 2
+fluentbit_git_config_last_poll_timestamp_seconds{name="git_config.1"} 1797432323
 ```
 
-### Using Metrics for Alerting
+Keep these points in mind:
 
-You can use these metrics with monitoring systems like Prometheus and Grafana:
+- All of these metrics start again after each reload. After a successful reload, `last_reload_timestamp_seconds` is missing. If you can see it, the last attempt failed.
+- The error counters appear only after the first error.
+- An invalid or missing configuration file does not increase either error counter.
+- `info` appears only after the agent has restarted with a saved configuration, and is not updated when a later commit is loaded.
 
-**Prometheus Alert Examples:**
+### Alerts
+
+For Prometheus, with the default `poll_interval` of 60 seconds:
 
 ```yaml
 groups:
@@ -256,197 +192,59 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Git configuration check is stale"
-          description: "No git config poll in the last 5 minutes for {{ $labels.name }}"
+          summary: "Git configuration checks are failing"
+          description: "No successful check in the last 5 minutes for {{ $labels.name }}"
 
-      - alert: GitConfigPollErrors
-        expr: rate(fluentbit_git_config_poll_errors_total[5m]) > 0.1
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Git configuration poll errors"
-          description: "{{ $labels.name }} is experiencing poll errors"
-
-      - alert: GitConfigSyncErrors
-        expr: rate(fluentbit_git_config_sync_errors_total[5m]) > 0.1
+      - alert: GitConfigReloadFailed
+        expr: fluentbit_git_config_last_reload_timestamp_seconds > 0
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "Git configuration sync errors"
-          description: "{{ $labels.name }} is experiencing sync errors"
-
-      - alert: GitConfigNotReloaded
-        expr: (time() - fluentbit_git_config_last_reload_timestamp_seconds) > 86400
-        for: 10m
-        labels:
-          severity: info
-        annotations:
-          summary: "Git configuration hasn't been reloaded recently"
-          description: "No config reload in the last 24 hours for {{ $labels.name }} (may be normal if no changes)"
+          summary: "The latest Git configuration was not loaded"
+          description: "Reloads are failing for {{ $labels.name }}. Check the agent log."
 ```
-
-## Authentication
-
-### HTTPS with Personal Access Token
-
-```yaml
-customs:
-  - name: git_config
-    repo: https://ghp_yourtoken123456@github.com/myorg/private-repo.git
-    ref: main
-    path: fluent-bit.yaml
-```
-
-### SSH with Key Authentication
-
-```yaml
-customs:
-  - name: git_config
-    repo: git@github.com:myorg/private-repo.git
-    ref: main
-    path: fluent-bit.yaml
-```
-
-Requirements:
-
-- SSH keys configured in `~/.ssh/id_rsa` or `~/.ssh/id_ed25519`
-- Proper permissions: `chmod 600 ~/.ssh/id_rsa`
-- Known hosts configured: `ssh-keyscan github.com >> ~/.ssh/known_hosts`
-
-## Error Handling
-
-The plugin is designed to be resilient to transient errors:
-
-- **Network failures**: Logged as errors, polling continues, `poll_errors_total` incremented
-- **Git operation failures**: Logged as errors, retry on next poll, `sync_errors_total` incremented
-- **Invalid configuration files**: Reload skipped, polling continues
-- **Missing files**: Logged as errors, polling continues
-
-## Performance Considerations
-
-### Polling Interval
-
-- **Too frequent**: Increases network traffic and CPU usage checking for updates
-- **Too infrequent**: Delays detection of configuration changes
-
-Choose based on your requirements:
-
-- Critical production systems: 60-120 seconds
-- Active development: 5-10 seconds
-- Stable environments: 300-600 seconds
-
-### Git Clone Path
-
-- Use fast local storage (avoid network mounts)
-- Ensure adequate disk space for repository size
-- Clean up old clones if disk space is limited
-
-### Repository Size
-
-Large repositories with extensive history may slow initial cloning. Consider:
-
-- Using shallow clones (future enhancement)
-- Keeping configuration repositories small and focused
-- Using separate repositories for configuration vs. application code
 
 ## Troubleshooting
 
-Always enable debug logging as a first step:
+Set `log_level: debug` in the `service` section to log each check.
 
-```yaml
-service:
-  log_level: debug
-```
+### `failed to get remote SHA`
 
-### Authentication Failures
+- Check that `ref` is a branch and not a tag or commit SHA.
+- Check that `repo` is not an SSH URL.
+- Check the URL and token from the same host:
 
-For SSH:
+    ```bash
+    git ls-remote https://github.com/myorg/fluent-bit-configs.git refs/heads/main
+    ```
 
-```bash
-# Test SSH connection
-ssh -T git@github.com
+### `failed to extract config file`
 
-# Check key permissions
-ls -la ~/.ssh/id_rsa
-chmod 600 ~/.ssh/id_rsa
-```
+Check that the file at `path` exists on the branch. If you changed `path` or `ref` recently on 26.12.3 or earlier, use a new `config_dir`.
 
-For HTTPS with token:
+### `failed to create config_dir`
 
-```bash
-# Test git access
-git ls-remote https://token@github.com/user/repo.git
-```
+Check that the agent user can write to the parent directory.
 
-### Changes Not Detected
+### `Reloading is halted`
 
-Check:
+The new configuration has an error. The line above it in the log gives the cause. Test the file with `--dry-run`.
 
-- Remote repository actually has new commits
-- `ref` points to the branch/tag you expect
-- Polling interval hasn't elapsed yet
-- State file permissions: `ls -la {config_dir}/.last_sha`
-- Metrics: `curl http://localhost:2020/api/v1/metrics/prometheus | grep git_config`
+## Security considerations
 
-### Reload Failures
-
-Check:
-
-- Configuration file syntax is valid
-- All referenced plugins are available
-- File paths and permissions are correct
-- System allows process to send signals (SIGHUP)
-
-### High Error Rates
-
-Monitor the error metrics:
-
-```bash
-curl -s http://localhost:2020/api/v1/metrics/prometheus | grep -E "git_config_(poll|sync)_errors"
-```
-
-Common causes:
-
-- Network connectivity issues
-- Authentication failures
-- Repository access problems
-- Disk space issues in `config_dir`
-
-## Security Considerations
-
-1. **Credentials**:
-   - Never commit credentials to repositories
-   - Use environment variables or secret management for tokens
-   - Rotate SSH keys and tokens regularly
-
-2. **State File**:
-   - Contains only the commit SHA (no sensitive data)
-   - Ensure `config_dir` permissions prevent unauthorized access
-
-3. **Configuration Files**:
-   - Validate configuration before pushing to Git
-   - Use branch protection rules to prevent unauthorized changes
-   - Consider using signed commits for added security
-
-4. **Network Security**:
-   - Use SSH over HTTPS when possible
-   - Ensure TLS certificate validation is enabled
-   - Consider using private networks for sensitive configurations
+- Protect the branch. Anyone who can push to it controls what the agent runs and where it sends data.
+- Limit access to `config_dir`. If `repo` contains a token, the clone in `config_dir` stores it in plain text, even when it comes from an environment variable.
+- Keep secrets for outputs in environment variables, and not in the repository.
 
 ## Limitations
 
-- Windows support uses `CTRL_BREAK_EVENT` instead of `SIGHUP`
-- Only monitors a single file per plugin instance (use multiple instances for multiple files)
-- Does not support git submodules
-- Requires network access to remote repository during polling
-- Configuration file must be tracked in Git (untracked files are not detected)
-- Metrics require HTTP server to be enabled (`http_server: on`)
+- Use one `git_config` instance per agent. Each reload replaces the whole configuration with one file from the repository.
+- The file must be YAML.
+- Files that the configuration refers to, such as parsers or Lua scripts, are not copied next to it. Use absolute paths to files that already exist on the host, or put the content in the same file.
+- Git submodules are not fetched.
 
-## See Also
+## See also
 
-- [Fluent Bit Hot Reload](https://docs.fluentbit.io/manual/administration/hot-reload)
-- [Git Configuration Best Practices](https://docs.fluentbit.io/manual/administration/configuring-fluent-bit)
-- [Custom Plugins Overview](https://docs.fluentbit.io/manual/development/custom-plugins)
-- [Fluent Bit Metrics](https://docs.fluentbit.io/manual/administration/monitoring)
+- [Fluent Bit hot reload](https://docs.fluentbit.io/manual/administration/hot-reload)
+- [Fluent Bit monitoring](https://docs.fluentbit.io/manual/administration/monitoring)

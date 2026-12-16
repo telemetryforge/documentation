@@ -1,6 +1,6 @@
 # Features
 
-This section documents advanced features and capabilities of Fluent Bit.
+This section documents the features that the Telemetry Forge Agent adds to Fluent Bit.
 
 ## Configuration Management
 
@@ -9,8 +9,8 @@ This section documents advanced features and capabilities of Fluent Bit.
 
 ## Data Processing
 
-- **[Record Deduplication](record-deduplication.md)** - Remove duplicate log records based on configurable keys
-- **[Log Sampling](log-sampling.md)** - Sample log data to reduce volume while maintaining statistical accuracy
+- **[Record Deduplication](record-deduplication.md)** - Remove repeated log records at the source
+- **[Log Sampling](log-sampling.md)** - Keep a sample of log records to reduce volume
 
 ## Artificial intelligence (AI)
 

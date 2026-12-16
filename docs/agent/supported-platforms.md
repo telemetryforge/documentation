@@ -1,6 +1,6 @@
 # Supported Platforms
 
-Our Agent supports all major architectures including `x86_64` and `arm64` as well as optionally `riscv64`, `s390x` and others.
+Container images are published for `x86_64`, `arm64` and `s390x`. Linux packages are published for `x86_64`. Please [contact us](mailto:info@telemetryforge.io) if you need packages for another architecture.
 
 Releases including binaries can be found or watched here: <https://github.com/telemetryforge/agent>
 
@@ -10,11 +10,7 @@ Please [contact us](mailto:info@telemetryforge.io) for full details.
 
 ??? info "Acronyms used on this page"
     - `AKS`: Azure Kubernetes Service
-    - `AMI`: Amazon Machine Image
-    - `AMD64`: 64-bit x86 architecture from AMD/Intel
-    - `ARM64`: 64-bit ARM architecture
     - `AWS`: Amazon Web Services
-    - `ECS`: Amazon Elastic Container Service
     - `EKS`: Amazon Elastic Kubernetes Service
     - `GKE`: Google Kubernetes Engine
     - `LTS`: Long-Term Support
@@ -23,7 +19,6 @@ Please [contact us](mailto:info@telemetryforge.io) for full details.
     - `RHEL`: Red Hat Enterprise Linux
     - `SLES`: SUSE Linux Enterprise Server
     - `UBI`: Universal Base Image
-    - `VM`: Virtual Machine
 
 ## Kubernetes versions
 
@@ -33,39 +28,41 @@ We test against a matrix of vanilla Kubernetes versions along with the various d
 
 ## Container images
 
-All images are built from our Github repo and available via ghcr.io: `ghcr.io/telemetryforge/agent`
+Images are built from our GitHub repository and published to the GitHub Container Registry at `ghcr.io/telemetryforge/agent`:
 
-* UBI-based image: uses the `version` tag
-* Distroless image (closer match to OSS): uses the `version-slim` tag
+| Tag | Base | Notes |
+| --- | ---- | ----- |
+| `<version>` | Red Hat UBI | Includes a shell. Runs as user ID 9876. |
+| `<version>-slim` | Debian, distroless | No shell or package manager. Runs as root unless you set another user. |
 
-Hardened container images are provided for:
+The UBI image is also listed in the [Red Hat catalogue](https://catalog.redhat.com/software/container-stacks/detail/68cfeb03e65464ef8fd4d608).
 
-* Openshift via `quay.io`
-* AWS via ECS
-* Google Cloud via Artifact Registry
-* All images are in docker.io and ghcr.io as well
-* [Red Hat catalogue](https://catalog.redhat.com/software/container-stacks/detail/68cfeb03e65464ef8fd4d608)
+We do not publish to Docker Hub, Quay or the cloud provider registries yet. Progress is tracked in [agent issue 51](https://github.com/telemetryforge/agent/issues/51).
 
 ## Native installation
 
-Packages as well as public VM images (or AMIs) are available for the following Enterprise OS Versions:
+Each release includes packages for these operating systems:
 
-| OS | Versions Supported | Notes |
-| -- | ------------------ | ----- |
-| RHEL | 7.x, 8.x, 9.x, 10.x | RHEL compatibility via CentOS 7 then Alma Linux 8-10. |
+| OS | Versions | Notes |
+| -- | -------- | ----- |
+| RHEL | 7.x, 8.x, 9.x, 10.x | Uses the CentOS 7 and Alma Linux 8, 9 and 10 packages. |
 | CentOS | 6.x, 7.x | |
-| CentOS Stream | 8, 9, 10 | Upstream dependencies no longer guaranteed to be RHEL-compatible. |
-| Alma Linux | 8, 9, 10 | RHEL–compatible without breaking changes from CentOS stream. |
-| Rocky Linux | 8, 9, 10 | RHEL–compatible without breaking changes from CentOS stream. |
-| SUSE Linux Enterprise Server (SLES) | 12, 15 | |
-| Ubuntu LTS | 18.04, 20.04, 22.04, 24.04, 26.04 | |
-| Debian | 10,11,12,13 | |
-| Mariner/Azure Linux | 2,3 | |
+| Alma Linux | 8, 9, 10 | |
+| Rocky Linux | 8, 9, 10 | Uses the Alma Linux packages. |
+| SUSE Linux Enterprise Server (SLES) | 15 | |
+| Ubuntu LTS | 22.04, 24.04, 26.04 | |
+| Debian | 12, 13 | |
 | Amazon Linux | 2023 | |
-| Windows | 2022,2025 | Server versions but compatible with desktop equivalents |
-| macOS | 14,15 | Apple and Intel Silicon |
+| Windows Server | 2022, 2025 | Also works on the matching desktop versions. 64-bit x86 only. |
+| macOS | 15 | Apple silicon only. |
 
-ARM64 and AMD64 variants are provided where applicable.
+We can also build packages for these versions, but they are not part of each release. [Contact us](mailto:info@telemetryforge.io) if you need them:
+
+- CentOS Stream 8, 9 and 10
+- Ubuntu 20.04
+- Debian 10 and 11
+- Mariner 2 and Azure Linux 3
+- ARM64 packages for most Linux versions
 
 Part of our support package includes testing against the specific use cases or configurations you may require.
 
