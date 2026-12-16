@@ -50,14 +50,13 @@ Current production build values are set based on our [supported targets](../supp
 - Native package and installer platform values:
   - `windows-x64`
   - `macos-15`
-  - `macos-15-intel`
 
 ### AGENT_VERSION
 
 Current build values:
 
 - Set from release/build metadata at build time
-- Matches the agent release version (for example, `26.7.1`)
+- Matches the agent release version (for example, `26.12.3`)
 - See [Version Mapping](../version-mapping.md) for published version alignment
 
 ## How values are resolved
@@ -87,7 +86,7 @@ pipeline:
 Expected output when run with the Universal Base Image (UBI) container:
 
 ```text
-[0] env.test: [[<timestamp>, {}], {"distro"=>"ubi/10.2", "package_type"=>"CONTAINER", "version"=>"26.7.1", "os"=>"linux", "hostname"=>"my-host"}]
+[0] env.test: [[<timestamp>, {}], {"distro"=>"ubi/10.2", "package_type"=>"CONTAINER", "version"=>"26.12.3", "os"=>"linux", "hostname"=>"my-host"}]
 ```
 
 If you use the one-off or container overrides below, the `distro`, `package_type`, and `version` fields reflect the override values.
@@ -127,6 +126,8 @@ Path resolution examples:
 - Linux agent: `platforms/linux/fluent-bit.yaml`
 - Windows agent: `platforms/windows/fluent-bit.yaml`
 - macOS agent: `platforms/macos/fluent-bit.yaml`
+
+The agent user must be able to write to `config_dir`. See [Git Configuration Auto-Reload](git-config-auto-reload.md#config_dir).
 
 This lets you keep a single GitOps repository while still maintaining per-platform Fluent Bit configuration files.
 

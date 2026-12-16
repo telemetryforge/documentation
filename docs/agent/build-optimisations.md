@@ -1,20 +1,20 @@
 # Build Optimisations
 
-Our Agent is **~70% smaller than OSS Fluent Bit** through strategic optimisations while maintaining security and performance.
+This page explains how the Telemetry Forge Agent is built, and how its size compares with open source Fluent Bit.
 
 ??? info "Acronyms used on this page"
     - `IPO/LTO`: Interprocedural Optimisation / Link Time Optimisation
     - `FLB`: Fluent Bit build option prefix
     - `MB`: Megabyte
-    - `RSS`: Resident Set Size
     - `OSS`: Open Source Software
+    - `UBI`: Universal Base Image
     - `WASM`: WebAssembly
 
 ## Optimisation Techniques
 
 ### 1. Strategic Plugin Selection
 
-17 vendor-specific and specialized plugins are disabled by default to reduce binary size and attack surface. See [Security Documentation](./security.md#attack-surface-reduction) for the complete list of disabled plugins.
+18 plugins that upstream enables are disabled by default to reduce binary size and attack surface. See [Security Documentation](./security.md#attack-surface-reduction) for the complete list of disabled plugins.
 
 ### 2. Compiler Optimisations
 
@@ -31,16 +31,16 @@ Our Agent is **~70% smaller than OSS Fluent Bit** through strategic optimisation
 - **Disabled development features**:
   - Examples (`FLB_EXAMPLES=OFF`)
   - Stream processor (`FLB_STREAM_PROCESSOR=OFF`)
-  - WASM runtime (`FLB_WASM=OFF`)
+  - WASM runtime
   - Zig integration (`FLB_ZIG=OFF`)
   - Go plugin support (`FLB_PROXY_GO=OFF`)
-  - Debug chunk tracing (`FLB_CHUNK_TRACE=OFF`)
+  - Debug chunk tracing
 
 ### 4. Docker Optimisations
 
-- Explicit `CMAKE_BUILD_TYPE=Release` for proper optimisations
-- Binary stripping post-compilation (`strip bin/fluent-bit`)
-- Minimal base image dependencies (removed `libpq`, `systemd-libs`, `shadow-utils`)
+- Multi-stage builds, so compilers and build tools are not in the final image
+- Binary stripping after compilation (`strip bin/fluent-bit`)
+- A distroless, Debian-based `-slim` image with no shell or package manager
 
 ### 5. Platform-Specific Fixes
 
@@ -58,13 +58,38 @@ add_subdirectory("lib/luajit-cmake")
 set(CMAKE_C_FLAGS "${SAVED_CMAKE_C_FLAGS}")
 ```
 
-## Size Impact
+## Image size
 
-| Metric | OSS Fluent Bit | Telemetry Forge Agent | Reduction |
-| ------ | -------------- | --------------------- | --------- |
-| Docker Image Size | ~500MB | ~150MB | ~70% |
-| Binary Size | ~50-60MB | ~15-20MB | ~67% |
-| Memory Usage | ~50-70MB RSS | ~20-30MB RSS | ~57% |
+| Image | Uncompressed | Compressed download |
+| ----- | ------------ | ------------------- |
+| `ghcr.io/telemetryforge/agent:26.12.3-slim` (Debian-based, distroless) | 71 MB | 29 MB |
+| `ghcr.io/fluent/fluent-bit:4.2.4` (upstream, same Fluent Bit version) | 115 MB | 48 MB |
+| `ghcr.io/telemetryforge/agent:26.12.3` (UBI-based) | 232 MB | 92 MB |
+
+The `-slim` image is 38% smaller than the matching upstream image. The UBI image is about twice the size of the upstream image, because it includes the Red Hat base system. Choose it if you need a Red Hat certified base.
+
+Measured on 16 December 2026 for `linux/amd64` with Docker 29.10 and the `overlay2` storage driver. 1 MB is 1,000,000 bytes. To repeat the uncompressed measurement:
+
+```bash
+for image in \
+  ghcr.io/telemetryforge/agent:26.12.3-slim \
+  ghcr.io/fluent/fluent-bit:4.2.4 \
+  ghcr.io/telemetryforge/agent:26.12.3
+do
+  docker pull --quiet --platform linux/amd64 "$image"
+  docker image inspect --format '{{.Size}}' "$image"
+done
+```
+
+The compressed size is the sum of the layer sizes in the image manifest:
+
+```bash
+docker manifest inspect --verbose ghcr.io/telemetryforge/agent:26.12.3-slim |
+  jq '.[] | select(.Descriptor.platform.architecture == "amd64")
+      | [(.OCIManifest // .SchemaV2Manifest).layers[].size] | add'
+```
+
+Docker installations that use the containerd image store report sizes differently.
 
 ## Trade-offs
 
@@ -75,8 +100,8 @@ set(CMAKE_C_FLAGS "${SAVED_CMAKE_C_FLAGS}")
 
 ### Performance Considerations
 
-- `-Os` may have minor performance impact vs `-O2`
-- IPO/LTO increases build time but improves runtime efficiency
+- `-Os` optimises for size, so some code may run slower than with `-O2`
+- IPO/LTO increases build time
 - Static linking increases binary size but simplifies deployment
 
 ### Security Benefits
