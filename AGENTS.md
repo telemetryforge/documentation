@@ -14,8 +14,8 @@ The `docs/` directory currently contains three product documentation areas. Keep
 If content could fit two products, place it in the product that owns the operator workflow and link out from the other.
 
 - `docs/agent/` (Telemetry Forge Agent): technical product documentation for installation, platform support, security posture, feature behaviour, and version mapping. Keep instructions runnable and operationally precise. When editing this product, avoid service-tier promises, hosted-platform positioning, or Fleet Manager UI workflow content.
-- `docs/fully-managed-logs/` (Fully Managed Logs): customer-facing service documentation focused on managed log aggregation outcomes, hosting models (`hosted by Telemetry Forge` and `hosted on customer infrastructure`), service level agreement (SLA)/support expectations, and deployment responsibilities. When editing this product, avoid low-level agent plugin tuning, release mapping minutiae, or Fleet Manager control-plane procedures.
-- `docs/fleet-manager/` (Fleet Manager): customer-facing fleet operations documentation for Fluent Bit agent fleet control, including grouping strategy, configuration rollout workflows, status/version reporting, and practical operational use cases. Hosted access is available at <https://manager.telemetryforge.io>. When editing this product, avoid broad managed-service packaging language and deep standalone agent build/security internals unless directly required for fleet operations.
+- `docs/fully-managed-logs/` (Fully Managed Logs): customer-facing service documentation focused on managed log aggregation outcomes, hosting models (`hosted by Telemetry Forge` and `hosted on customer infrastructure`), service level agreement (SLA)/support expectations, and deployment responsibilities. When editing this product, avoid low-level agent plugin tuning, release mapping minutiae, or Fleet Manager procedures.
+- `docs/fleet-manager/` (Fleet Manager): customer-facing documentation for the agent inventory, including connecting agents, status, version and throughput reporting, labels, security issue notifications, the audit log, and practical operational use cases. Fleet Manager does not send configuration to agents; link to the agent's Git Configuration Auto-Reload feature for that. Hosted access is available at <https://manager.telemetryforge.io>. When editing this product, avoid broad managed-service packaging language and deep standalone agent build/security internals unless directly required for fleet operations.
 
 ## Key Files
 
@@ -66,6 +66,8 @@ Canonical packaging flow:
 
 When updating pages under `docs/fleet-manager/`, use this workflow unless the task explicitly requests otherwise.
 
+- Describe only features that exist today. Keep planned features (groups, configuration revisions, rollouts and rollback) in the Planned section of `docs/fleet-manager/index.md`, without dates.
+- Lead with the agent's `telemetryforge` plugin for connecting agents, as in `docs/fleet-manager/connect-agents.md`. Use the GraphQL API only for custom integrations.
 - Treat `https://manager.telemetryforge.io` as the default endpoint for user-facing instructions, links, and login screenshots.
 - Use the production login experience (for example, GitHub/Google providers), not local dev-mode login.
 - Avoid `http://localhost:4444` references in published docs unless a task explicitly asks for local-only instructions.

@@ -26,13 +26,12 @@ nav:
     - fully-managed-logs/index.md
   - Fleet Manager:
     - fleet-manager/index.md
+    - Connect an Agent: fleet-manager/connect-agents.md
     - Core Concepts: fleet-manager/core-concepts.md
-    - Common Use Cases: fleet-manager/use-cases.md
     - Operations Guide: fleet-manager/operations-guide.md
-    - Comparisons:
-      - Overview: fleet-manager/comparisons/index.md
-      - Fleet Compatibility: fleet-manager/comparisons/fleet-compatibility.md
-      - Deployment and Lock-In: fleet-manager/comparisons/deployment-and-lock-in.md
+    - Common Use Cases: fleet-manager/use-cases.md
+    - GraphQL API: fleet-manager/api.md
+    - Comparison: fleet-manager/comparisons/index.md
 
 # These files are generated and used elsewhere so just ignore them in the navigation to prevent warnings
 not_in_nav: |
@@ -57,6 +56,8 @@ plugins:
         "features/record-deduplication.md": "agent/features/record-deduplication.md"
         "security/cves.md": "agent/security/cves.md"
         "security/triaged.md": "agent/security/triaged.md"
+        "fleet-manager/comparisons/fleet-compatibility.md": "fleet-manager/comparisons/index.md"
+        "fleet-manager/comparisons/deployment-and-lock-in.md": "fleet-manager/comparisons/index.md"
 markdown_extensions:
   - pymdownx.details
   - admonition
