@@ -32,13 +32,6 @@ The collector chart creates a service account and binds it to a ClusterRole, usi
 
 The agent image runs as user identifier (UID) 9876. On a node, container log files belong to `root:root` with mode `0640`, so only root and members of the root group can read them. The collector pod therefore adds the root group (group identifier 0) as a supplementary group, and keeps UID 9876.
 
-!!! warning "The agent reports nothing when it cannot read the logs"
-    Without the root group, the agent 26.12.3 starts, stays healthy and logs no error, but sends no records. If a new installation is silent, check that the collector can read a file:
-
-    ```bash
-    kubectl -n logging exec ds/fluent-bit-collector -- sh -c 'id; head -c 100 /var/log/containers/*.log'
-    ```
-
 The collector also records how far it has read in each file, in `/var/fluent-bit/data` on the node. Kubernetes creates that directory for root, so a small DaemonSet in this guide gives it to UID 9876 first.
 
 ### Secrets
@@ -162,6 +155,12 @@ helm install fluent-bit-collector fluent-bit-collector \
   --namespace logging --values collector.yaml --wait
 ```
 
+Check that the collector can read the logs. The output shows group `0(root)` and the first line of each file. Without that group, the collector sends nothing and logs no error:
+
+```bash
+kubectl -n logging exec ds/fluent-bit-collector -- sh -c 'id; head -q -n 1 /var/log/containers/*.log'
+```
+
 Start an application that writes four log lines:
 
 ```bash
@@ -262,12 +261,12 @@ In our test, the aggregator kept new records while it could not reach OpenSearch
 
 ## Limits
 
-- **The test OpenSearch node is not for production.** It has one replica and no volume. If its pod is replaced, it loses the data and the write-only user.
-- **The collector can read every file under `/var/log` on its node.** The root group also gives access to other files there that the group can read.
-- **`hostPath` volumes are not allowed everywhere.** Clusters that enforce the `baseline` or `restricted` Pod Security Standards need an exception for the `logging` namespace.
-- **The node directory needs a pod that runs as root.** Only its init container runs as root, to change the owner of that directory. To avoid it, prepare the directory when you build the node.
-- **Records can be stored twice.** `generate_id` covers a retried request. It does not cover a file that is read again, for example if you delete the read positions: the same line can get a new identifier.
-- **A long outage loses data.** The aggregator gives up on a batch after 20 retries, which takes a few hours with the default delays. Either agent drops its oldest records when its buffer reaches `storage.total_limit_size`, and records still on a lost node are gone.
-- **Fields can clash.** Two applications in one namespace that use the same JSON field with different types cannot share an index. OpenSearch rejects the second record, and the aggregator logs the reason because `trace_error` is on. It then retries the whole batch until the retry limit. The other records in the batch are stored the first time.
-- **New log files take up to 10 seconds to be found.** A pod that is created and deleted within that time can be missed.
-- **The certificates last 30 days.** Use your certificate tooling for anything longer than a test.
+- The test OpenSearch node has one replica and no volume. Replacing its pod loses the data and the write-only user.
+- The root group lets the collector read any file under `/var/log` that the group can read.
+- The `baseline` and `restricted` Pod Security Standards do not allow `hostPath` volumes, so the `logging` namespace needs an exception.
+- The init container that prepares the node directory runs as root.
+- A file that is read again, for example after you delete the read positions, is stored twice.
+- The aggregator drops a batch after 20 retries, which takes a few hours. A full buffer drops its oldest records.
+- OpenSearch rejects a record whose field type differs from the one already in the index, and the aggregator retries its batch until the retry limit.
+- A pod that is created and deleted within 10 seconds can be missed.
+- The certificates last 30 days.
