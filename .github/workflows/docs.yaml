@@ -16,7 +16,7 @@ jobs:
       - name: Build the site and fail on warnings
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/docs --entrypoint sh \
-            squidfunk/mkdocs-material@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38 \
+            ghcr.io/squidfunk/mkdocs-material@sha256:fd13d78a4b1da637405c0336c9f0a4e0594b59271df106bd9cd64cae56cd1f38 \
             -c "pip install -q -r requirements.txt && python3 -m mkdocs build --strict"
         shell: bash
 
