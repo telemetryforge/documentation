@@ -1,5 +1,5 @@
 site_name: Telemetry Forge Product Documentation
-site_url: https://telemetryforge.io
+site_url: https://docs.telemetryforge.io/
 nav:
   - Home: index.md
   - Telemetry Forge Agent:
@@ -13,6 +13,9 @@ nav:
       - Git Configuration Auto-Reload: agent/features/git-config-auto-reload.md
       - Hardening and Optimisation: agent/build-optimisations.md
       - AI filtering and routing: agent/features/llm-tagging.md
+    - Use Cases:
+      - Overview: agent/use-cases/index.md
+      - Keep a Log Burst Under Control: agent/use-cases/log-sampling.md
     - Security:
       - Overview: agent/security.md
       - CVE Information: agent/security/cves.md
@@ -48,6 +51,7 @@ plugins:
         "build-optimisations.md": "agent/build-optimisations.md"
         "supported-platforms.md": "agent/supported-platforms.md"
         "version-mapping.md": "agent/version-mapping.md"
+        "features/index.md": "agent/features/index.md"
         "features/git-config-auto-reload.md": "agent/features/git-config-auto-reload.md"
         "features/log-sampling.md": "agent/features/log-sampling.md"
         "features/record-deduplication.md": "agent/features/record-deduplication.md"
@@ -55,7 +59,10 @@ plugins:
         "security/triaged.md": "agent/security/triaged.md"
 markdown_extensions:
   - pymdownx.details
-  - pymdownx.snippets
+  - admonition
+  - pymdownx.snippets:
+      # Fail the build if an embedded file is missing
+      check_paths: true
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
@@ -90,6 +97,7 @@ theme:
   features:
     - header.autohide
     - announce.dismiss
+    - content.code.copy
     - navigation.top
     - navigation.footer
     - navigation.tabs

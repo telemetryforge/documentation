@@ -1,0 +1,4 @@
+level     before   after
+info          60      51
+error        200      19
+total        260      70
