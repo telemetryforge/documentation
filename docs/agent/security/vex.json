@@ -1,15 +1,27 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-681248f4fa4785dbdea36f4da98fc053a78f65a9ec3c68e3acb19ae133adb244",
+  "@id": "merged-vex-73f24615e3d531c23da2182706d1e0e2b1c904794e19f21ffb744de7c3bdd35d",
   "author": "info@telemetryforge.io",
-  "timestamp": "2025-09-05T14:21:45.108287698+01:00",
   "version": 1,
   "statements": [
     {
       "vulnerability": {
+        "name": "CVE-2007-3149"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "This affects sudo, which is not in the image.",
+      "timestamp": "2026-12-16T18:05:06.636944715Z"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2023-2953"
       },
-      "timestamp": "2025-09-05T11:58:13.020338977+01:00",
       "products": [
         {
           "@id": "pkg:oci/fluent-bit"
@@ -17,7 +29,779 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Fluent Bit does not use this component directly or in the way affected in the CVE."
+      "impact_statement": "Fluent Bit does not use this component directly or in the way affected in the CVE.",
+      "timestamp": "2025-09-05T10:58:13.020338977Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-102010"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects programs that use the priority queue from the GNU pb_ds library. The agent does not use that library.",
+      "timestamp": "2026-12-16T17:36:45.568569109Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-10536"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that set HTTP/2 stream dependencies in libcurl. The agent uses libcurl only to fetch Kafka OAuth tokens, and does not set them.",
+      "timestamp": "2026-12-16T17:36:45.279157187Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107161"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects the DIGEST-MD5 plugin for Cyrus SASL, which is not in the image.",
+      "timestamp": "2026-12-16T18:05:06.65019873Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects connections that use the QUIC support in OpenSSL. The agent does not use QUIC.",
+      "timestamp": "2026-12-16T17:09:43.757690903Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107778"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects servers that accept Kerberos logins. The agent does not accept Kerberos logins.",
+      "timestamp": "2026-12-16T18:05:06.553843975Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107928"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects curl built with GnuTLS. The curl library in the image uses OpenSSL.",
+      "timestamp": "2026-12-16T18:05:06.240264114Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107929"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that choose a network interface for libcurl. The agent does not.",
+      "timestamp": "2026-12-16T18:05:06.26684443Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115488"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This needs a build option (MBEDTLS_SSL_VARIABLE_BUFFER_LENGTH) that is off in the Mbed TLS library in the image. It also affects only servers, and the agent uses Mbed TLS only as a client.",
+      "timestamp": "2026-12-16T17:36:45.464521103Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115489"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that call mbedtls_x509_dn_gets() directly. Nothing in the image does.",
+      "timestamp": "2026-12-16T17:36:45.480872464Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115490"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Only the slim image is affected, when the git_config input reads an HTTPS repository. In that case, use the standard image, which uses OpenSSL for Git. No fix is available yet.",
+      "action_statement_timestamp": "2026-12-16T17:36:45.401434828Z",
+      "timestamp": "2026-12-16T17:36:45.401434828Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115491"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects TLS servers that use Mbed TLS. The agent uses Mbed TLS only as a client, to read Git repositories.",
+      "timestamp": "2026-12-16T17:36:45.498018929Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115492"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects devices that run code from flash memory, with Mbed TLS built to keep its AES tables there. That build option is off in the library in the image.",
+      "timestamp": "2026-12-16T17:36:45.510452278Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-115493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Only the slim image is affected, when the git_config input reads an HTTPS repository. If untrusted users can run code on the same host, use the standard image. No fix is available yet.",
+      "action_statement_timestamp": "2026-12-16T17:36:45.416620423Z",
+      "timestamp": "2026-12-16T17:36:45.416620423Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116375"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects TLS servers that use Mbed TLS. The agent uses Mbed TLS only as a client, to read Git repositories.",
+      "timestamp": "2026-12-16T17:36:45.430331566Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-116462"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that check certificate revocation lists with Mbed TLS. The agent does not load any revocation lists.",
+      "timestamp": "2026-12-16T17:36:45.448034617Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-11856"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that use Digest authentication and then reuse a libcurl handle for another host. The agent does neither.",
+      "timestamp": "2026-12-16T17:36:45.29616796Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-12064"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects only the curl command, not libcurl. The agent does not run the curl command.",
+      "timestamp": "2026-12-16T18:05:06.278937708Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects servers that use the QUIC support in OpenSSL. The agent does not run a QUIC server.",
+      "timestamp": "2026-12-16T17:09:43.751851886Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-13608"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects LDAP requests in curl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T18:05:06.315152327Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137717"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects the Kerberos server (KDC), which is not in the image.",
+      "timestamp": "2026-12-16T18:05:06.593459283Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137992"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The agent does not load or call Expat. It is in the image only as a dependency of D-Bus, which the agent does not start.",
+      "timestamp": "2026-12-16T17:09:43.748087158Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143951"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects the libdbus library, which is not in the image. The dbus package that scanners report contains no files.",
+      "timestamp": "2026-12-16T17:09:43.761612057Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144713"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects programs that map Kerberos users to local accounts. The agent does not.",
+      "timestamp": "2026-12-16T18:05:06.622102606Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144714"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects the Kerberos server (KDC), which is not in the image.",
+      "timestamp": "2026-12-16T18:05:06.608685002Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146837"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects programs that call the catopen function in glibc. Neither the agent nor any other file in the image calls it.",
+      "timestamp": "2026-12-16T17:36:45.526830769Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects programs that run in a locale with the CP1255 or CP1258 character set. The image does not contain such a locale.",
+      "timestamp": "2026-12-16T17:36:45.540444358Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-18924"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that accept HTTP/2 server push in libcurl. The agent does not turn on server push.",
+      "timestamp": "2026-12-16T17:36:45.312710543Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-19931"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects Negotiate authentication in curl. The agent uses libcurl only to fetch Kafka OAuth tokens, and does not turn on Negotiate.",
+      "timestamp": "2026-12-16T17:36:45.328965226Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40355"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects servers that accept Kerberos logins. The agent does not accept Kerberos logins.",
+      "timestamp": "2026-12-16T18:05:06.566430347Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40356"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects servers that accept Kerberos logins. The agent does not accept Kerberos logins.",
+      "timestamp": "2026-12-16T18:05:06.58116951Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76641"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The agent does not load or call Expat. It is in the image only as a dependency of D-Bus, which the agent does not start.",
+      "timestamp": "2026-12-16T17:09:43.744031163Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-80229"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that load an OpenSSL provider through libcurl. The agent does not.",
+      "timestamp": "2026-12-16T18:05:06.455411213Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-80230"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that use public key pinning in libcurl with certificate checks turned off. The agent does neither.",
+      "timestamp": "2026-12-16T18:05:06.472933957Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-80255"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects cookie handling in curl. The agent does not turn on cookies in libcurl.",
+      "timestamp": "2026-12-16T18:05:06.385077923Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-82209"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects cookie handling in curl. The agent does not turn on cookies in libcurl.",
+      "timestamp": "2026-12-16T18:05:06.398493681Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-86409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that use AWS SigV4 signing in libcurl. The agent does not use libcurl to sign requests.",
+      "timestamp": "2026-12-16T18:05:06.488617968Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-86410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects only the curl command, not libcurl. The agent does not run the curl command.",
+      "timestamp": "2026-12-16T18:05:06.291034655Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-86414"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects requests where curl adds the login itself. The agent always sets its own Authorization header for Kafka OAuth requests, and curl does not send that header to the proxy.",
+      "timestamp": "2026-12-16T18:05:06.225715186Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87862"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects the HSTS (HTTP Strict Transport Security) cache in curl. The agent does not turn it on.",
+      "timestamp": "2026-12-16T18:05:06.427988474Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87863"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects the HSTS (HTTP Strict Transport Security) cache in curl. The agent does not turn it on.",
+      "timestamp": "2026-12-16T18:05:06.441267196Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87864"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects IMAP uploads in curl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T18:05:06.328586758Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-87865"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects SFTP and SCP transfers in curl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T18:05:06.344066806Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-8926"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects curl when it reads passwords from a .netrc file. The agent does not turn on .netrc support.",
+      "timestamp": "2026-12-16T17:36:45.342385182Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-8932"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that change the client certificate settings between libcurl requests. The agent does not set client certificates in libcurl.",
+      "timestamp": "2026-12-16T18:05:06.500198704Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9079"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that clear proxy credentials on a libcurl handle and then reuse it. The agent does not set or clear proxy credentials in libcurl.",
+      "timestamp": "2026-12-16T17:36:45.354741093Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9080"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that pause transfers in the event-based libcurl interface. The agent does not use that interface.",
+      "timestamp": "2026-12-16T18:05:06.513519735Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92386"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects cookie handling in curl. The agent does not turn on cookies in libcurl.",
+      "timestamp": "2026-12-16T18:05:06.411717996Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92387"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects FTP, IMAP, POP3 and SMTP transfers in curl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T18:05:06.356720516Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92388"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects FTP wildcard downloads in libcurl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T17:36:45.370875919Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92389"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects TFTP transfers in curl. The agent allows libcurl to use only HTTP and HTTPS.",
+      "timestamp": "2026-12-16T18:05:06.37078518Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92390"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects only the curl command, not libcurl. The agent does not run the curl command.",
+      "timestamp": "2026-12-16T18:05:06.303110536Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-92391"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects applications that build multipart messages with libcurl. The agent does not.",
+      "timestamp": "2026-12-16T18:05:06.526509549Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-94266"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects curl when it reads passwords from a .netrc file. The agent does not turn on .netrc support.",
+      "timestamp": "2026-12-16T18:05:06.538485497Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9545"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects HTTP/3 in curl built with the ngtcp2 library. The curl library in the image does not use ngtcp2.",
+      "timestamp": "2026-12-16T18:05:06.254535874Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95619"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "This needs a request for an extremely large amount of aligned memory. In the agent, only RocksDB makes such requests, and their sizes do not come from the data it processes.",
+      "timestamp": "2026-12-16T17:36:45.553920262Z"
     }
-  ]
+  ],
+  "timestamp": "2026-12-16T18:05:08Z"
 }
