@@ -86,15 +86,55 @@ This information is for releases `v25.12` and `v25.10.8` onwards, for earlier re
 
 We triage and resolve all CVEs reported against the Agent (and to some degree OSS too), please see [this page](./security/cves.md).
 
-We provide triaged CVE reports both as a [web page](./security/triaged.md) or a [VEX endpoint](./security/vex.json) for easy inclusion in security tooling deployed in your infrastructure.
+We publish the results as a [web page](./security/triaged.md) and as a [VEX feed](./security/vex.json), a file that your scanner can read.
 
-The VEX endpoint can be downloaded and used like so:
+### Use the VEX feed with your scanner
+
+With the feed, your scanner leaves out the CVEs that we have marked as not affecting the image or as fixed. It still lists the CVEs that do affect the image, and those we are still investigating.
+
+The feed covers these images:
+
+- `ghcr.io/telemetryforge/agent`, including the `-slim` tags
+- `fluent/fluent-bit` and `ghcr.io/fluent/fluent-bit`
+
+Download the feed before each scan, because we update it as we triage new CVEs:
 
 ```shell
 curl -sSfLO https://docs.telemetryforge.io/agent/security/vex.json
-trivy image fluent/fluent-bit:4.0.9 --vex vex.json
-grype fluent/fluent-bit:4.0.9 --vex vex.json
 ```
+
+Then give it to your scanner:
+
+=== "Grype"
+
+    ```shell
+    grype ghcr.io/telemetryforge/agent:26.12.3-slim --vex vex.json
+    ```
+
+    To also list the CVEs that the feed hides, add `--show-suppressed`.
+
+=== "Trivy"
+
+    ```shell
+    trivy image --vex vex.json ghcr.io/telemetryforge/agent:26.12.3-slim
+    ```
+
+    To also list the CVEs that the feed hides, with our reason for each, add `--show-suppressed`.
+
+=== "Docker Scout"
+
+    ```shell
+    docker scout cves \
+      --vex-location vex.json \
+      --vex-author info@telemetryforge.io \
+      ghcr.io/telemetryforge/agent:26.12.3-slim
+    ```
+
+    You need `--vex-author`, because Docker Scout ignores feeds from authors it does not know.
+
+    Docker Scout does not apply the feed to Docker Hub images that you scan with the `registry://` prefix.
+
+If you copy an image to your own registry, Grype and Trivy still apply the feed as long as the last part of the image name stays the same, for example `registry.example.com/mirror/agent`. Docker Scout applies it only to the original image names.
 
 ## Build and binary security
 
