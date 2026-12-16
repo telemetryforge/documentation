@@ -10,6 +10,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -23,6 +26,12 @@
         "name": "CVE-2023-2953"
       },
       "products": [
+        {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/fluent-bit"
         }
@@ -38,6 +47,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -51,6 +63,9 @@
         "name": "CVE-2026-10536"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -66,6 +81,12 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/fluent-bit"
         }
       ],
@@ -79,6 +100,9 @@
         "name": "CVE-2026-107161"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -94,6 +118,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -107,6 +134,9 @@
         "name": "CVE-2026-107778"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -122,6 +152,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -135,6 +168,9 @@
         "name": "CVE-2026-107929"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -150,6 +186,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -163,6 +202,9 @@
         "name": "CVE-2026-115489"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -178,6 +220,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -191,6 +236,9 @@
         "name": "CVE-2026-115491"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -206,6 +254,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -219,6 +270,9 @@
         "name": "CVE-2026-115493"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -234,6 +288,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -247,6 +304,9 @@
         "name": "CVE-2026-116462"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -262,6 +322,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -275,6 +338,12 @@
         "name": "CVE-2026-11856"
       },
       "products": [
+        {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/fluent-bit"
         }
@@ -290,6 +359,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -303,6 +375,9 @@
         "name": "CVE-2026-124709"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -318,6 +393,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -331,6 +409,9 @@
         "name": "CVE-2026-137717"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -346,6 +427,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -359,6 +443,9 @@
         "name": "CVE-2026-143951"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -374,6 +461,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -387,6 +477,9 @@
         "name": "CVE-2026-144714"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -402,6 +495,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -415,6 +511,9 @@
         "name": "CVE-2026-146838"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -430,6 +529,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -443,6 +545,12 @@
         "name": "CVE-2026-18924"
       },
       "products": [
+        {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/fluent-bit"
         }
@@ -458,6 +566,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -471,6 +582,12 @@
         "name": "CVE-2026-19931"
       },
       "products": [
+        {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/fluent-bit"
         }
@@ -486,6 +603,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -499,6 +619,9 @@
         "name": "CVE-2026-40356"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -514,6 +637,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -527,6 +653,9 @@
         "name": "CVE-2026-80229"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -542,6 +671,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -555,6 +687,9 @@
         "name": "CVE-2026-80255"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -570,6 +705,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -583,6 +721,9 @@
         "name": "CVE-2026-86409"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -598,6 +739,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -611,6 +755,9 @@
         "name": "CVE-2026-86414"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -626,6 +773,12 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/fluent-bit"
         }
       ],
@@ -637,6 +790,9 @@
         "name": "CVE-2026-87862"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -652,6 +808,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -665,6 +824,9 @@
         "name": "CVE-2026-87864"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -680,6 +842,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -693,6 +858,9 @@
         "name": "CVE-2026-8926"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -708,6 +876,12 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/fluent-bit"
         }
       ],
@@ -721,6 +895,9 @@
         "name": "CVE-2026-8932"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -736,6 +913,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -749,6 +929,12 @@
         "name": "CVE-2026-9079"
       },
       "products": [
+        {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/fluent-bit"
         }
@@ -764,6 +950,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -777,6 +966,9 @@
         "name": "CVE-2026-92386"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -792,6 +984,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -805,6 +1000,9 @@
         "name": "CVE-2026-92388"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -820,6 +1018,12 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/fluent/fluent-bit"
+        },
+        {
+          "@id": "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/fluent-bit"
         }
       ],
@@ -833,6 +1037,9 @@
         "name": "CVE-2026-92389"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -848,6 +1055,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -861,6 +1071,9 @@
         "name": "CVE-2026-92391"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -876,6 +1089,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -889,6 +1105,9 @@
         "name": "CVE-2026-9545"
       },
       "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
         {
           "@id": "pkg:oci/agent"
         }
@@ -904,6 +1123,9 @@
       },
       "products": [
         {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
           "@id": "pkg:oci/agent"
         }
       ],
@@ -913,5 +1135,5 @@
       "timestamp": "2026-12-16T17:36:45.553920262Z"
     }
   ],
-  "timestamp": "2026-12-16T18:32:30Z"
+  "timestamp": "2026-12-16T19:19:50Z"
 }

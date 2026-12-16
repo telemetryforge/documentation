@@ -21,6 +21,8 @@ A scanner applies a statement only if the product matches the image it scans. Th
 These products have no version, so a statement covers every tag of the image. Check that it is true for all the versions we support, and for the `-slim` image.
 To cover both images, repeat the `--product` option.
 
+Grype and Trivy use these names. Docker Scout needs different ones, starting with `pkg:docker/`, which the script that generates the feed adds for you.
+
 ## Triage a CVE
 
 This example uses CVE-2023-2953.
@@ -80,3 +82,11 @@ grype fluent/fluent-bit:4.0.9 --vex docs/agent/security/vex.json
 ```
 
 The first scan lists CVE-2023-2953 and the second does not. Trivy also accepts the feed with its own `--vex` option.
+
+Docker Scout reads the feed too, but you have to name its author:
+
+```shell
+docker scout cves ghcr.io/telemetryforge/agent:26.12.3-slim --vex-location docs/agent/security/vex.json --vex-author info@telemetryforge.io
+```
+
+Docker Scout does not apply the feed to Docker Hub images that you scan with the `registry://` prefix.

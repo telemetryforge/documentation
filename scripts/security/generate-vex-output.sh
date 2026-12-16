@@ -137,6 +137,14 @@ LATEST_STATEMENTS='.statements |= (. as $all | [range(length) as $i | $all[$i]
 	| select([.products[]["@id"]]
 		- [$all[$i + 1:][] | select(.vulnerability.name == $all[$i].vulnerability.name) | .products[]["@id"]]
 		| length > 0)])'
-echo "$vex_files" | xargs vexctl merge --author "$AUTHOR" | jq "$LATEST_STATEMENTS" | tee "$COMBINED_VEX_FILE"
+# Docker Scout only matches products named `pkg:docker/...`, while Grype and Trivy match `pkg:oci/...`.
+# Add the Docker Scout names next to ours, so that the statements only need the `pkg:oci/...` name.
+# shellcheck disable=SC2016
+ADD_SCOUT_PRODUCTS='{
+		"pkg:oci/agent": ["pkg:docker/telemetryforge/agent?repository_url=ghcr.io"],
+		"pkg:oci/fluent-bit": ["pkg:docker/fluent/fluent-bit", "pkg:docker/fluent/fluent-bit?repository_url=ghcr.io"]
+	} as $scout
+	| .statements[].products |= (. + [.[]["@id"] | $scout[.] // [] | .[] | {"@id": .}] | unique_by(.["@id"]))'
+echo "$vex_files" | xargs vexctl merge --author "$AUTHOR" | jq "$LATEST_STATEMENTS | $ADD_SCOUT_PRODUCTS" | tee "$COMBINED_VEX_FILE"
 
 echo "Combined VEX file generated at $COMBINED_VEX_FILE"
