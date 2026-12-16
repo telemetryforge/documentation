@@ -200,7 +200,7 @@ Revert the commit on `staging`, then promote the revert like any other change. O
 
     Then create the volume and start the agent again, as in [Credentials](#credentials). Do not remove the Fleet Manager session volume.
 
-    A fix is planned, but no release has it yet. With the fix, the agent will still stop, and when your service manager or restart policy starts it again it will return to the last configuration that worked and go on checking for a revert.
+    A fix is planned, but no release has it yet. With the fix, the agent will still stop, and when your service manager or restart policy starts it again it will return to the last configuration that worked, or to `agent.yaml` if there is none. It will not try the failed commit again, even if the cause was temporary: a revert or another new commit is picked up as usual.
 
 A rejected file that uses `llm_tag` or the list options of `dedup` can also [crash the agent](../features/git-config-auto-reload.md#if-a-new-configuration-is-wrong).
 
