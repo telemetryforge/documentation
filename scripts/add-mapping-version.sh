@@ -50,6 +50,23 @@ if [[ ! -f "$SCAN_FILE" ]]; then
 	exit 1
 fi
 
+# The scans need the published image so wait for it, but not forever, before changing any files
+AGENT_IMAGE=${AGENT_IMAGE:-ghcr.io/telemetryforge/agent}
+IMAGE_WAIT_ATTEMPTS=${IMAGE_WAIT_ATTEMPTS:-10}
+IMAGE_WAIT_SECONDS=${IMAGE_WAIT_SECONDS:-30}
+for ((attempt = 1; ; attempt++)); do
+    if INSPECT_OUTPUT=$(docker manifest inspect "$AGENT_IMAGE:$NEW_AGENT_VERSION" 2>&1); then
+        echo "Found image $AGENT_IMAGE:$NEW_AGENT_VERSION"
+        break
+    fi
+    echo "Image $AGENT_IMAGE:$NEW_AGENT_VERSION is not available (attempt $attempt of $IMAGE_WAIT_ATTEMPTS): $INSPECT_OUTPUT"
+    if ((attempt >= IMAGE_WAIT_ATTEMPTS)); then
+        echo "ERROR: Image $AGENT_IMAGE:$NEW_AGENT_VERSION is not available, check it was promoted by the release. No files were changed."
+        exit 1
+    fi
+    sleep "$IMAGE_WAIT_SECONDS"
+done
+
 # Update the mapping file with the new version
 if grep -q "| $NEW_AGENT_VERSION |" "$MAPPING_FILE"; then
     echo "ERROR: Mapping for Agent version $NEW_AGENT_VERSION already exists in $MAPPING_FILE."

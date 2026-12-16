@@ -50,8 +50,18 @@ jobs:
 
       - name: Install tools
         run: |
-          curl -sSfL https://get.anchore.io/grype | sudo sh -s -- -b /usr/local/bin
-          curl -sSfL https://get.anchore.io/syft | sudo sh -s -- -b /usr/local/bin
+          # Retry as a single failed release download otherwise loses the whole update
+          for tool in grype syft; do
+            for attempt in 1 2 3 4 5; do
+              if curl -sSfL "https://get.anchore.io/$tool" | sudo sh -s -- -b /usr/local/bin; then
+                continue 2
+              fi
+              echo "Attempt $attempt to install $tool failed"
+              sleep $((attempt * 10))
+            done
+            echo "::error::Failed to install $tool"
+            exit 1
+          done
         shell: bash
 
       - name: Ensure we authenticate the GH CLI
