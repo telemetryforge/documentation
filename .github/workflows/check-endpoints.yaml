@@ -1,0 +1,33 @@
+name: Check endpoints
+on:
+  deployment_status:
+  schedule:
+    - cron: "0 7 * * *" # Every day at 7:00 AM UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-endpoints:
+    # Vercel reports each deployment several times. Run only when it is ready.
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    name: Check endpoints
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the deployed site
+        run: |
+          if [[ "$ENVIRONMENT" != "Preview" ]]; then
+            ./scripts/check-endpoints.sh
+          elif [[ -n "$VERCEL_BYPASS_SECRET" ]]; then
+            ./scripts/check-endpoints.sh "$PREVIEW_URL"
+          else
+            echo "::warning::Preview not checked: the VERCEL_BYPASS_SECRET secret is not set"
+          fi
+        shell: bash
+        env:
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+          VERCEL_BYPASS_SECRET: ${{ secrets.VERCEL_BYPASS_SECRET }}
