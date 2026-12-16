@@ -1,0 +1,109 @@
+# Values for the fluent/fluent-bit-aggregator chart: a StatefulSet that receives
+# records from the collectors and writes them to OpenSearch. Only these pods
+# hold the OpenSearch password.
+image:
+  repository: ghcr.io/telemetryforge/agent
+  tag: 26.12.3
+
+securityContext:
+  runAsUser: 9876
+  runAsGroup: 9876
+podSecurityContext:
+  fsGroup: 9876
+
+# Keep the buffer on a volume, so that records survive a restart
+persistence:
+  enabled: true
+  size: 2Gi
+
+env:
+  - name: SHARED_KEY
+    valueFrom:
+      secretKeyRef:
+        name: fluent-bit-aggregator
+        key: shared-key
+  - name: OPENSEARCH_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: fluent-bit-aggregator
+        key: username
+  - name: OPENSEARCH_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: fluent-bit-aggregator
+        key: password
+
+extraVolumes:
+  - name: tls
+    secret:
+      secretName: fluent-bit-aggregator
+      items:
+        - key: ca.crt
+          path: ca.crt
+        - key: tls.crt
+          path: tls.crt
+        - key: tls.key
+          path: tls.key
+      defaultMode: 0440
+extraVolumeMounts:
+  - name: tls
+    mountPath: /etc/fluent-bit/tls
+    readOnly: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+config:
+  pipeline:
+    inputs:
+      - name: forward
+        listen: 0.0.0.0
+        port: ${ADDITIONAL_PORT_0}
+        buffer_chunk_size: 1M
+        buffer_max_size: 6M
+        storage.type: filesystem
+        shared_key: ${SHARED_KEY}
+        self_hostname: fluent-bit-aggregator
+        tls: on
+        tls.crt_file: /etc/fluent-bit/tls/tls.crt
+        tls.key_file: /etc/fluent-bit/tls/tls.key
+
+    filters:
+      # Name the index after the namespace: logs-<namespace>
+      - name: lua
+        match: kube.*
+        call: set_index
+        code: |
+          function set_index(tag, timestamp, record)
+              local kubernetes = record["kubernetes"] or {}
+              record["log_index"] = "logs-" .. (kubernetes["namespace_name"] or "unknown")
+              return 2, timestamp, record
+          end
+
+    outputs:
+      - name: opensearch
+        match: kube.*
+        host: opensearch.logging.svc.cluster.local
+        port: 9200
+        http_user: ${OPENSEARCH_USERNAME}
+        http_passwd: ${OPENSEARCH_PASSWORD}
+        tls: on
+        tls.verify: on
+        tls.verify_hostname: on
+        tls.ca_file: /etc/fluent-bit/tls/ca.crt
+        # One index for each namespace and day: logs-<namespace>-YYYY.MM.DD
+        logstash_format: on
+        logstash_prefix_key: $log_index
+        logstash_prefix: logs-unknown
+        suppress_type_name: on # Required by OpenSearch 2 and later
+        replace_dots: on # Stops a label such as app.kubernetes.io/name clashing with app
+        generate_id: on # A retried request does not store a record twice
+        # Keep trying for a few hours. A limit is needed: a record that OpenSearch
+        # rejects would otherwise be retried for ever
+        retry_limit: 20
+        storage.total_limit_size: 1G # Oldest records are dropped beyond this
+        trace_error: on # Log the reason when OpenSearch rejects a record

@@ -1,0 +1,34 @@
+# A test application that writes four JSON log lines, then waits
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: checkout
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: checkout
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: checkout
+          image: mirror.gcr.io/library/busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              echo '{"level":"info","message":"order received","order_id":"A-1001"}'
+              echo '{"level":"info","message":"payment requested","order_id":"A-1001"}'
+              echo '{"level":"error","message":"payment provider timeout","order_id":"A-1001"}'
+              echo '{"level":"info","message":"payment retried","order_id":"A-1001"}'
+              sleep infinity

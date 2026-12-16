@@ -1,0 +1,53 @@
+# The collectors keep their read positions and buffer in a directory on each
+# node. Kubernetes creates it owned by root, and the collector chart has no init
+# containers, so this DaemonSet gives the directory to UID 9876.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: collector-state-directory
+  namespace: logging
+spec:
+  selector:
+    matchLabels:
+      app: collector-state-directory
+  template:
+    metadata:
+      labels:
+        app: collector-state-directory
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 1
+      tolerations:
+        - operator: Exists
+          effect: NoSchedule
+      initContainers:
+        - name: chown
+          image: mirror.gcr.io/library/busybox:1.37
+          command: ["chown", "-R", "9876:9876", "/state"]
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_READ_SEARCH"]
+          volumeMounts:
+            - name: state
+              mountPath: /state
+      containers:
+        - name: wait
+          image: mirror.gcr.io/library/busybox:1.37
+          command: ["sleep", "infinity"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 9876
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              memory: 16Mi
+      volumes:
+        - name: state
+          hostPath:
+            path: /var/fluent-bit/data
+            type: DirectoryOrCreate

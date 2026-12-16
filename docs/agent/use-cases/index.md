@@ -5,10 +5,11 @@ Each guide solves one problem from start to finish with a complete configuration
 - **[Keep a log burst under control](log-sampling.md)** - Limit how many records a sudden burst of errors sends downstream
 - **[Survive a backend outage](high-availability.md)** - Buffer records on disk while a backend is down, and know when records can still be lost or duplicated
 - **[Manage agent configuration with Git](gitops-fleet.md)** - Change staging and production agents by merging pull requests
+- **[Send Kubernetes logs to OpenSearch](kubernetes-opensearch.md)** - Collect every container log with its pod details, over TLS and without root
 
 ## Run the examples
 
-You need Git, Bash and Docker.
+You need Git, Bash and Docker. The Kubernetes example also needs kind, kubectl, Helm, OpenSSL and jq.
 
 ```bash
 git clone https://github.com/telemetryforge/documentation.git
