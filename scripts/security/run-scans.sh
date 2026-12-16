@@ -72,7 +72,7 @@ Please reach out to us at <info@telemetryforge.io> directly for any specific con
 
 --8<-- "docs/agent/security/triaged.md"
 
---8<-- "docs/agent/security/grype-latest.md"
+--8<-- "docs/agent/security/agent/grype-latest.md"
 
 ## All agent and OSS versions
 

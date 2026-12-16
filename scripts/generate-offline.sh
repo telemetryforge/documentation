@@ -21,8 +21,9 @@ rm -rf "$GENERATED_DOC_DIR" "$REPO_ROOT/.cache"
 echo "Generating documentation"
 ${CONTAINER_RUNTIME:-docker} run --rm -t \
   --volume /etc/passwd:/etc/passwd:ro --volume /etc/group:/etc/group:ro \
-  --user "$(id -u)":"$(id -g)" \
-  -v "${REPO_ROOT}":/docs squidfunk/mkdocs-material build
+  --user "$(id -u)":"$(id -g)" -e HOME=/tmp \
+  -v "${REPO_ROOT}":/docs --entrypoint sh squidfunk/mkdocs-material \
+  -c "pip install -q -r requirements.txt && exec python3 -m mkdocs build"
 
 if [[ ! -d "$GENERATED_DOC_DIR" ]]; then
     echo "No documentation generated, missing 'site' directory"

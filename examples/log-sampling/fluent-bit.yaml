@@ -1,0 +1,28 @@
+service:
+  flush: 1
+  log_level: info
+
+parsers:
+  - name: app_json
+    format: json
+    time_key: time
+    time_format: "%s"
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /work/app.jsonl
+      parser: app_json
+      read_from_head: true
+      exit_on_eof: true # Stop at the end of the file. Remove this for live logs.
+      processors:
+        logs:
+          - name: log_sampling
+            window_type: fixed
+            window_size: 10 # seconds
+            max_logs_per_window: 20
+
+  outputs:
+    - name: stdout
+      match: "*"
+      format: json_lines

@@ -46,18 +46,20 @@ If content could fit two products, place it in the product that owns the operato
 Preferred local validation command:
 
 ```bash
-docker run --rm -t \
-  --volume /etc/passwd:/etc/passwd:ro \
-  --volume /etc/group:/etc/group:ro \
-  --user "$(id -u)":"$(id -g)" \
-  -v "$PWD":/docs \
-  squidfunk/mkdocs-material build
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/docs --entrypoint sh \
+  squidfunk/mkdocs-material -c "pip install -q -r requirements.txt && python3 -m mkdocs build --strict"
+```
+
+Local preview at <http://localhost:8000>:
+
+```bash
+./scripts/local-serve.sh
 ```
 
 Canonical packaging flow:
 
 ```bash
-./scripts/local-serve.sh
+./scripts/generate-offline.sh
 ```
 
 ## Fleet Manager Docs Workflow

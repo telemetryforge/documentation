@@ -18,5 +18,6 @@ echo "Serving documentation"
 ${CONTAINER_RUNTIME:-docker} run --rm -t \
   -p 8000:8000 \
   --volume /etc/passwd:/etc/passwd:ro --volume /etc/group:/etc/group:ro \
-  --user "$(id -u)":"$(id -g)" \
-  -v "${REPO_ROOT}":/docs squidfunk/mkdocs-material serve -a 0.0.0.0:8000
+  --user "$(id -u)":"$(id -g)" -e HOME=/tmp \
+  -v "${REPO_ROOT}":/docs --entrypoint sh squidfunk/mkdocs-material \
+  -c "pip install -q -r requirements.txt && exec python3 -m mkdocs serve -a 0.0.0.0:8000"
