@@ -1,0 +1,13 @@
+records: 4
+index: logs-shop-YYYY.MM.DD
+namespace: shop
+container: checkout
+label: app_kubernetes_io/name=checkout
+message: info order received
+message: info payment requested
+message: error payment provider timeout
+message: info payment retried
+fluent-bit-collector user: 9876
+fluent-bit-aggregator user: 9876
+records after a collector restart: 4
+search as fluent-bit user: HTTP 403

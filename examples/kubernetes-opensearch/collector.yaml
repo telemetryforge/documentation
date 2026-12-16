@@ -1,0 +1,96 @@
+# Values for the fluent/fluent-bit-collector chart: a DaemonSet that reads the
+# container logs on each node and forwards them to the aggregator.
+image:
+  repository: ghcr.io/telemetryforge/agent
+  tag: 26.12.3
+
+# The image runs as UID 9876. Container log files belong to root:root with
+# mode 0640, so the pod needs the root group to read them.
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 9876
+  runAsGroup: 9876
+podSecurityContext:
+  runAsNonRoot: true
+  supplementalGroups:
+    - 0
+
+# Run on control plane nodes too
+tolerations:
+  - operator: Exists
+    effect: NoSchedule
+
+env:
+  - name: SHARED_KEY
+    valueFrom:
+      secretKeyRef:
+        name: fluent-bit-collector
+        key: shared-key
+
+extraVolumes:
+  - name: tls
+    secret:
+      secretName: fluent-bit-collector
+      items:
+        - key: ca.crt
+          path: ca.crt
+extraVolumeMounts:
+  - name: tls
+    mountPath: /etc/fluent-bit/tls
+    readOnly: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+# Read positions and the buffer, in /var/fluent-bit/data on each node.
+# state-directory.yaml makes it writable for UID 9876.
+storage:
+  enabled: true
+
+config:
+  pipeline:
+    inputs:
+      - name: tail
+        path: /var/log/containers/*.log
+        # Do not collect the logs of these agents: an error would feed itself
+        exclude_path: /var/log/containers/fluent-bit-*_logging_*.log
+        # The chart's kubernetes-tag parser reads the names back from this tag
+        tag_regex: (?<pod_name>[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*)_(?<namespace_name>[^_]+)_(?<container_name>.+)-
+        tag: kube.<namespace_name>.<pod_name>.<container_name>
+        read_from_head: true
+        refresh_interval: 10 # Look for new log files this often (default 60s)
+        multiline.parser: cri
+        skip_long_lines: true
+        skip_empty_lines: true
+        db: ${STORAGE_PATH}/tail.db # Read positions, kept across restarts
+        storage.type: filesystem
+        processors:
+          logs:
+            - name: kubernetes
+              kube_tag_prefix: kube.
+              regex_parser: kubernetes-tag
+              merge_log: on # Parse JSON log lines
+              merge_log_key: payload # Keep application fields apart from agent fields
+              keep_log: off
+              annotations: off
+              k8s-logging.parser: on
+              k8s-logging.exclude: on
+
+    outputs:
+      - name: forward
+        match: kube.*
+        host: fluent-bit-aggregator.logging.svc.cluster.local
+        port: 24224
+        shared_key: ${SHARED_KEY}
+        self_hostname: ${HOSTNAME}
+        require_ack_response: on # Keep the chunk until the aggregator confirms it
+        tls: on
+        tls.verify: on
+        tls.verify_hostname: on
+        tls.ca_file: /etc/fluent-bit/tls/ca.crt
+        retry_limit: no_limits
+        storage.total_limit_size: 500M # Oldest records are dropped beyond this
