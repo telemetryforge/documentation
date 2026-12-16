@@ -1,0 +1,14 @@
+# Adds the Git credential to each request, so that the agent never holds it.
+# The NGINX image fills in the variables when it starts.
+server {
+    listen 8080;
+
+    location / {
+        proxy_pass ${GIT_UPSTREAM};
+        proxy_set_header Authorization "Basic ${GIT_BASIC_AUTH}";
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    }
+}

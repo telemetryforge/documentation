@@ -1,0 +1,4 @@
+
+    - name: grep
+      match: app.*
+      exclude: level debug
