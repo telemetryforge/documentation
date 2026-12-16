@@ -101,8 +101,6 @@ Download the feed before each scan, because we update it as we triage new CVEs:
 
 ```shell
 curl -sSfLO https://docs.telemetryforge.io/agent/security/vex.json
-trivy image fluent/fluent-bit:4.0.9 --vex vex.json
-grype fluent/fluent-bit:4.0.9 --vex vex.json
 ```
 
 Then give it to your scanner:
