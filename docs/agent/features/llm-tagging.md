@@ -140,12 +140,6 @@ Given two rules and a log that matches both:
 
 If **no** rule matches, the original record is always passed through unchanged regardless of these settings.
 
-!!! warning "Dropping originals needs a release later than 26.12.3"
-    In releases up to and including 26.12.3, if every record in a batch matches a rule, the originals are kept even with `keep_record: false`. The shutdown log still counts them as `dropped`. Until you upgrade, do not send the original tag to an output if you need each record only once.
-
-!!! warning "Test configuration changes before a hot reload"
-    On 26.12.3, if you hot reload a configuration that uses `llm_tag` and has an error, the agent crashes and does not keep the previous configuration. `--dry-run` also crashes after it prints its result, so it exits with code 127 even for a valid file. Look for `configuration test is successful` in the output. See [If a new configuration is wrong](git-config-auto-reload.md#if-a-new-configuration-is-wrong).
-
 ## Observability
 
 The plugin tracks four internal counters. They are written to the log at shutdown, and are not available as Prometheus metrics:

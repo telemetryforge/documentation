@@ -172,8 +172,7 @@ service:
 
 The agent then uses only the OpenSSL FIPS provider for cryptography. If that provider cannot be loaded, the agent stops with an error. FIPS mode needs OpenSSL 3.0 or later with the FIPS provider installed. The UBI image includes a provider, but the `-slim` image does not.
 
-!!! warning "Check the start-up log"
-    Releases up to and including 26.12.3 ignore this setting without an error. FIPS mode is active only if the log shows `[fips] OpenSSL FIPS mode enabled`.
+FIPS mode is active only if the start-up log shows `[fips] OpenSSL FIPS mode enabled`.
 
 FIPS mode on its own does not make a deployment compliant. Check that the OpenSSL provider you use has a validation certificate that covers your platform.
 

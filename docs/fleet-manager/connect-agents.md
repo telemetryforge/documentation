@@ -2,11 +2,7 @@
 
 This page connects a Telemetry Forge Agent to Fleet Manager using the `telemetryforge` custom plugin, which is built into the agent. The plugin is not part of upstream Fluent Bit.
 
-???+ warning "The agent cannot connect directly over HTTPS yet"
-
-    The plugin does not encrypt its connection, even when `api_url` starts with `https://`. The hosted service drops the connection, and the token has already been sent unencrypted. This was tested on agent versions 26.7.3 to 26.12.3.
-
-    Until this is fixed, do not set `api_url` to `https://manager.telemetryforge.io/graphql`. Run the small [relay](#2-run-a-tls-relay) below next to the agent, so that traffic is encrypted before it leaves the host.
+Connect through the small [relay](#2-run-a-tls-relay) below, which encrypts traffic before it leaves the host. The plugin does not encrypt its own connection, so do not set `api_url` to an `https://` address: the token would be sent unencrypted.
 
 ## Before you start
 

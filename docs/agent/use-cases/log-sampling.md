@@ -2,9 +2,6 @@
 
 Use this guide if a failing dependency can flood your log backend with repeated errors. The agent keeps the first records in each time window and drops the rest before they leave the host.
 
-!!! warning "Known fault: whole batches can be lost"
-    In agent 26.12.3 and earlier 26.12 releases, if sampling drops the last record in a batch, every record in that batch is lost. Read [Limits](#limits) before using this in production.
-
 ## Problem
 
 An application normally writes one log record per second. A dependency times out, and the application writes 200 errors in two seconds. The first few errors explain the fault. The rest add cost and load.
