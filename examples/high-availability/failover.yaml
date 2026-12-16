@@ -1,0 +1,24 @@
+service:
+  flush: 1
+  log_level: info
+  http_server: on
+  http_port: 2020
+
+  storage.path: /buffer/chunks
+  storage.metrics: on
+  scheduler.cap: 30
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /logs/app.log
+      read_from_head: true
+      db: /buffer/tail.db
+      storage.type: filesystem
+
+  outputs:
+    - name: forward
+      match: "*"
+      upstream: /config/nodes.yaml
+      retry_limit: no_limits
+      storage.total_limit_size: 1G
