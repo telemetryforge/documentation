@@ -2,39 +2,41 @@
 
 ![Fleet Manager card](../assets/cards/fleet-manager-card.svg){ .product-hero-image }
 
-Fleet Manager helps you manage large fleets of Fluent Bit agents from one place.
+Fleet Manager gives you one inventory of your Telemetry Forge Agents: what is running, where, on which version, and whether it is still reporting.
 
 Use it to:
 
-- Roll out configuration changes safely.
-- Track agent health and connection status.
-- Verify versions across environments.
-- Standardise telemetry collection at scale.
+- See which agents are running and which have gone offline.
+- Find agents by label, version, operating system, distribution or package type.
+- Read the configuration each agent registered with, including a diagram of its pipeline.
+- Compare the bytes each agent reads with the bytes it delivers.
+- Find agents on versions with known security issues, and get notified about new ones.
+- Review who changed what in an audit log.
 
-Fleet Manager is available as a hosted service at <https://manager.telemetryforge.io> and can also be deployed on-premise.
+Fleet Manager is available as a hosted service at <https://manager.telemetryforge.io>. [Contact us](mailto:info@telemetryforge.io) to discuss running it on your own infrastructure.
 
-Fleet Manager provides a central control plane so operators can define and roll out telemetry configuration consistently across environments.
+## How it fits together
 
-It is not limited to Kubernetes. You can manage mixed fleets that include in-cluster agents, native Linux hosts, edge and embedded systems, and Windows or macOS endpoints managed through mobile device management (MDM) tooling.
+Agents connect out to Fleet Manager. Each agent registers itself with a token, then reports its throughput at a regular interval. Agents run wherever they can reach Fleet Manager: containers, virtual machines, bare metal or edge devices.
 
-Fleet Manager works with upstream Fluent Bit (open source software (OSS)) and with the Telemetry Forge commercial Agent distribution, so teams can standardise fleet operations without forcing a single agent channel.
+Fleet Manager reports on agents. It does not send configuration to them. To deliver configuration from a central place, use [Git Configuration Auto-Reload](../agent/features/git-config-auto-reload.md) on the agent, and Fleet Manager to check that agents are still reporting. See [Deliver configuration from Git](./use-cases.md#deliver-configuration-from-git).
 
 ## Documentation
 
-- [Core Concepts](./core-concepts.md) - Understand key Fleet Manager entities and the typical operating flow.
-- [Common Use Cases](./use-cases.md) - Learn when teams use Fleet Manager and what outcomes to expect.
-- [Operations Guide](./operations-guide.md) - Follow practical, screenshot-backed guidance for local setup, adding agents, and day-to-day agent control.
-- [Comparisons](./comparisons/index.md) - Compare Fleet Manager approaches with similar tooling patterns in observability.
+1. [Connect an Agent](./connect-agents.md): register your first agent.
+2. [Core Concepts](./core-concepts.md): organisations, agents, labels, tokens and roles.
+3. [Operations Guide](./operations-guide.md): day-to-day tasks in the user interface.
+4. [Common Use Cases](./use-cases.md): worked examples using labels, filters and notifications.
+5. [GraphQL API](./api.md): query your fleet, or register agents from a custom integration.
+6. [Comparison](./comparisons/index.md): how Fleet Manager differs from other approaches.
 
-## GitOps-Style Option
+## Planned
 
-Fleet Manager can also be used with a GitOps-style configuration model by pairing it with the Agent [Git Configuration Auto-Reload](../agent/features/git-config-auto-reload.md) plugin.
+???+ note "Not available today"
 
-This is useful when teams want configuration in Git as the source of truth while still using Fleet Manager for fleet grouping, rollout policy, and operational visibility.
+    Nothing in this section exists in Fleet Manager yet. Do not plan around it. [Contact us](mailto:info@telemetryforge.io) if any of it matters to you.
 
-## Quick Start Path
-
-1. Review [Core Concepts](./core-concepts.md).
-2. Choose your initial approach from [Common Use Cases](./use-cases.md).
-3. Implement safely using the [Operations Guide](./operations-guide.md).
-
+- **Groups**: named collections of agents. Use [labels](./core-concepts.md#labels) today.
+- **Configuration revisions**: versioned configurations stored in Fleet Manager and assigned to agents. Use Git today.
+- **Rollouts**: staged delivery of a revision to part of the fleet before the rest.
+- **Rollback**: returning agents to an earlier revision from Fleet Manager. Revert the commit in Git today.

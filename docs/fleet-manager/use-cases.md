@@ -1,120 +1,123 @@
 # Common Use Cases
 
-This page covers common telemetry pipeline fleet-management scenarios and how Fleet Manager helps.
+Each example uses features that are available today. They assume your agents are [connected](./connect-agents.md) and [labelled](./core-concepts.md#labels).
 
-## 1. Standardise Logging Across Mixed Platforms
+## Organise a mixed fleet
 
-**Problem:** Different deployment targets (Kubernetes, Linux hosts, edge devices, Windows laptops, and macOS endpoints) often run inconsistent Fluent Bit settings, producing uneven telemetry quality.
+**Problem:** Agents run on Kubernetes, virtual machines and edge devices, and nobody has a complete list.
 
-**With Fleet Manager:**
+1. Agree a small set of label keys, such as `env`, `platform` and `region`.
+2. Set them in each agent's configuration before it registers:
 
-1. Create a shared baseline for parsers, tags, and common outputs.
-2. Apply platform-specific overlays for Kubernetes, Linux hosts, Windows/macOS mobile device management (MDM) endpoints, and edge devices.
-3. Roll out by platform, region, or environment group.
-4. Confirm all agents report the expected revision.
+    ```yaml
+    customs:
+      - name: telemetryforge
+        # api_url, api_token and the other options as usual
+        label:
+          - env=production
+          - platform=edge
+          - region=eu-west
+    ```
 
-**Outcome:** Consistent fields, parsers, and routing across the organisation.
+3. For agents that are already registered, filter the list, tick the rows and use **Apply Labels**.
+4. Bookmark the filtered views each team needs.
 
-## 2. Safe Production Changes (Canary Then Global)
+**Result:** One inventory, with a shared link for each part of it.
 
-**Problem:** A parsing change might break downstream dashboards or alerts if pushed everywhere at once.
+## Find agents that have stopped reporting
 
-**With Fleet Manager:**
+**Problem:** A host is rebuilt or loses its network, and nobody notices that its logs have stopped.
 
-1. Assign the new revision to a canary group (for example 5% of nodes).
-2. Watch health and delivery metrics.
-3. Promote to broader groups if results are healthy.
-4. Stop or roll back quickly if regressions appear.
+1. Filter **Agents** by **Status: Offline** and `env=production`.
+2. Sort by **Last Seen** to separate recent problems from hosts that were retired.
+3. Check the host before you act. Offline means only that Fleet Manager has not heard from the agent.
+4. Remove agents that no longer exist.
 
-**Outcome:** Faster delivery with lower operational risk.
+**Limit:** Fleet Manager does not send alerts for offline agents. Alert on missing logs in your logging backend as well.
 
-## 3. Version Compliance and Upgrade Tracking
+## Track versions during an upgrade
 
-**Problem:** You need to know which agents are out of date for security or support reasons.
+**Problem:** You need to know which agents still run an old version.
 
-**With Fleet Manager:**
+1. Filter **Agents** by **Version** to list the agents on the old version.
+2. Narrow the list by label and upgrade one environment at a time with your usual tooling.
+3. [Register each upgraded agent again](./connect-agents.md#details-are-recorded-once) so that Fleet Manager records the new version.
+4. Repeat until no agents are left on the old version.
 
-1. View version distribution across the fleet.
-2. Identify lagging environments.
-3. Coordinate upgrades with operations teams.
-4. Track adoption until required groups are compliant.
+**Limit:** Without step 3, an upgraded agent keeps showing its old version. Fleet Manager does not upgrade agents itself.
 
-**Outcome:** Better security posture and easier audit readiness.
+## Respond to a security issue
 
-## 4. Incident Response During Backend Changes
+**Problem:** A vulnerability is published, and you need to know whether you are affected.
 
-**Problem:** During an outage or backend migration, you must reroute telemetry quickly.
+1. [Subscribe](./operations-guide.md#set-up-notifications) to `HIGH` and `CRITICAL` issues for `env=production`.
+2. When one arrives, open the issue to see the affected versions and the recommended fix.
+3. Select **Security Issues** in the agent list to see which of your agents are affected.
+4. Upgrade them, then register them again so that the list is up to date.
 
-**With Fleet Manager:**
+**Limit:** Matching uses the version recorded at registration. An agent upgraded since then may be listed when it is no longer affected.
 
-1. Prepare an emergency revision (for example, alternate output destination).
-2. Apply it to affected groups only.
-3. Monitor status to verify successful propagation.
-4. Revert to normal routing when stable.
+## Check how much data filtering removes
 
-**Outcome:** Faster mitigation and reduced data loss during incidents.
+**Problem:** You added filters to cut log volume and want to see their effect.
 
-## 5. Multi-Region Change Coordination
+1. Open an agent and compare **Input** with **Output** under **Metrics**.
+2. Compare it with a similar agent that does not have the filters.
 
-**Problem:** Large estates require staggered change windows by geography and business-criticality.
+**Limit:** Output counts delivered bytes, so failing outputs also lower it. Totals run from registration, so an agent with a long history changes slowly.
 
-**With Fleet Manager:**
+## Review who changed what
 
-1. Segment groups by region and service tier.
-2. Sequence rollouts from low-risk to high-risk regions.
-3. Track per-group status and convergence before expanding.
-4. Pause expansion automatically when health checks degrade.
+**Problem:** An agent or token has disappeared, or an auditor asks who can add agents.
 
-**Outcome:** Predictable global changes with less operational disruption.
+1. Open **AuditLogs** and filter by **Resource**: `AGENT`, `TOKEN` or `MEMBER`.
+2. Filter by **Action**, such as `BULK_DELETE_AGENTS` or `CREATE_TOKEN`.
+3. Select **View metadata** to see what was affected.
+4. Compare with **Tokens** and **Members** to confirm who has access now.
 
-## 6. Mobile Device Management (MDM)-Managed Endpoint Telemetry
+**Limit:** This covers changes made in Fleet Manager. For changes to configuration, use your Git history.
 
-**Problem:** Security and information technology (IT) teams need consistent observability from corporate Windows and macOS fleets, but endpoint policies and deployment timing vary.
+## Deliver configuration from Git
 
-**With Fleet Manager:**
+**Problem:** You want configuration changes reviewed and applied from one place.
 
-1. Group agents by endpoint platform (`windows-mdm`, `macos-mdm`) and business unit.
-2. Align rollout waves with MDM policy rings (pilot, broad, enterprise).
-3. Track configuration revision and Fluent Bit version adoption by endpoint cohort.
-4. Roll back targeted cohorts quickly if endpoint stability or data quality degrades.
+Fleet Manager does not deliver configuration. The agent's [Git Configuration Auto-Reload](../agent/features/git-config-auto-reload.md) plugin does, and the two work together:
 
-**Outcome:** Controlled endpoint telemetry rollout with clear auditability.
+```yaml
+service:
+  flush: 1
+  log_level: info
 
-## 7. Edge and Embedded Telemetry at Scale
+customs:
+  - name: telemetryforge
+    api_url: http://fleet-relay:8081/graphql
+    api_token: ${FLEET_API_TOKEN}
+    agent_name: docs-agent-git
+    metrics_interval: 30
+    session_store_path: /var/lib/fluentbit/telemetryforge
+    label:
+      - env=production
+  - name: git_config
+    repo: https://github.com/myorg/fluent-bit-configs.git
+    ref: production
+    path: fluent-bit.yaml
+    config_dir: /var/lib/fluentbit/git-config
+    poll_interval: 60
 
-**Problem:** Edge gateways and embedded systems may connect intermittently, making fleet-wide changes harder to coordinate safely.
+pipeline:
+  inputs:
+    - name: dummy
+      tag: demo.logs
+  outputs:
+    - name: stdout
+      match: demo.logs
+```
 
-**With Fleet Manager:**
+1. Start each agent with a file like this one. Use a label that matches the branch it follows.
+2. Keep the `service` and `pipeline` sections in Git. The agent keeps the `customs` section from its startup file.
+3. Change configuration through pull requests. To undo a change, revert the commit.
+4. After a change, filter by the label and check that the agents are still **Running**.
 
-1. Group edge agents by hardware type, location, and connectivity profile.
-2. Use staged revision rollouts with longer observation windows.
-3. Monitor lagging or offline nodes separately from always-online infrastructure.
-4. Reconcile late-arriving updates as connectivity resumes.
+Both directories must be writable and survive restarts. In a container, mount one volume at `/var/lib/fluentbit` and prepare it as described in [Start the agent](./connect-agents.md#4-start-the-agent).
 
-**Outcome:** Reliable telemetry operations across constrained and intermittently connected environments.
-
-## 8. Reduce Vendor Lock-In While Standardising Operations
-
-**Problem:** Teams want central fleet control without being forced into one proprietary agent distribution or one hosted control plane.
-
-**With Fleet Manager:**
-
-1. Manage both upstream Fluent Bit (OSS) and Telemetry Forge Agent fleets from a shared control workflow.
-2. Deploy Fleet Manager as self-hosted when data residency or internal platform policy requires local control.
-3. Keep configuration and rollout practices consistent across hosted and self-hosted environments.
-4. Move between deployment models without rebuilding your operational model.
-
-**Outcome:** Strong operational consistency with lower platform lock-in risk.
-
-## 9. GitOps-Style Configuration Control
-
-**Problem:** Platform teams want Git to remain the source of truth for telemetry configuration, with auditable pull-request workflows and controlled promotion between environments.
-
-**With Fleet Manager:**
-
-1. Store Fluent Bit configuration in Git repositories per environment.
-2. Use the Agent [Git Configuration Auto-Reload](../agent/features/git-config-auto-reload.md) plugin where Git-driven hot reload is required.
-3. Use Fleet Manager groups and rollout policy to coordinate change windows and progressive deployment.
-4. Track fleet convergence and version status centrally after Git changes are promoted.
-
-**Outcome:** Git-centred change control plus central fleet operations and visibility.
+**Limit:** Fleet Manager keeps showing the startup configuration, not the one from Git. To confirm which commit an agent is running, check its log or its [Git metrics](../agent/features/git-config-auto-reload.md#metrics).

@@ -1,117 +1,90 @@
 # Operations Guide
 
-This guide focuses on the current UI workflow for adding and controlling agents.
+Day-to-day tasks in the Fleet Manager user interface. To add an agent, see [Connect an Agent](./connect-agents.md).
 
-## 1. Open Fleet Manager (Hosted)
+## Log in
 
-Open Fleet Manager at:
-
-- `https://manager.telemetryforge.io`
-
-## 2. Login
-
-1. Open the login page.
-2. Use one of the default production login providers.
+Open <https://manager.telemetryforge.io> and choose a login provider.
 
 ![Production login page](../assets/fleet-manager/login-production.png)
 
-## 3. Create or Select an Organization
+Select an organisation in the left sidebar, or create a new one.
 
-1. Use the org switcher in the left sidebar.
-2. Create a new org (or select an existing one).
-3. Open **Agents** under the selected org.
+## Find agents
 
-## 4. Add an Agent
-1. In **Agents**, click **Add Agent**.
-2. In the onboarding flow, click **Tokens**.
-3. Click **Create Token**.
-4. Create a token (scope is fixed to `REGISTER_AGENT` in this form).
-5. Copy the token immediately. The secret is only shown once.
-6. Use that token in your agent bootstrap process.
+Open **Agents**. Search by name, or combine these filters:
 
-![Agents list](../assets/fleet-manager/agents-list-with-running-agent.png)
+| Filter | Use |
+| --- | --- |
+| Kind, Version | Find agents on an old version. |
+| OS, Arch, Distro, Package Type | Find agents on one platform. |
+| Status, Last Seen | Find agents that have stopped reporting. |
+| Created | Find agents registered recently. |
+| Filter by Labels | Match a value, such as `env=production`, or any value of a key. |
+| Security Issues | Show only agents with known security issues. |
 
-![Create REGISTER_AGENT token](../assets/fleet-manager/create-register-agent-token-form.png)
+Filters are stored in the page address, so you can bookmark or share a filtered view. Use **View** to choose columns.
 
-![REGISTER_AGENT token in list](../assets/fleet-manager/tokens-register-agent-token.png)
+## Inspect an agent
 
-### API Registration Shortcut
+Select an agent's name to see its details, labels, throughput, security issues, pipeline diagram and configuration.
 
-You can create an agent directly via GraphQL using a `REGISTER_AGENT` token:
+![Agent detail page](../assets/fleet-manager/agent-details-controls.png)
 
-```bash
-curl -sS https://manager.telemetryforge.io/graphql \
-	-H 'Content-Type: application/json' \
-	-H 'Authorization: <REGISTER_AGENT_TOKEN>' \
-	--data '{
-		"query":"mutation($in: CreateAgentInput!){createAgent(in:$in){id token createdAt}}",
-		"variables":{
-			"in":{
-				"kind":"FLUENTBIT",
-				"name":"docs-agent-01",
-				"version":"3.1.2",
-				"config":"{\"service\":{\"flush\":1,\"log_level\":\"info\"},\"pipeline\":{\"inputs\":[{\"name\":\"tail\",\"tag\":\"demo.logs\",\"path\":\"/var/log/*.log\",\"read_from_head\":true}],\"outputs\":[{\"name\":\"stdout\",\"match\":\"demo.logs\"}]}}",
-				"os":"linux",
-				"arch":"x86_64",
-				"distro":"ubuntu",
-				"packageType":"CONTAINER",
-				"labels":{"env":"dev","site":"local"}
-			}
-		}
-	}'
-```
+The configuration is the one the agent registered with. See [Details are recorded once](./connect-agents.md#details-are-recorded-once).
 
-Note: this API expects the raw token value in the `Authorization` header (not `Bearer ...`).
+## Change labels
 
-## 5. Control Agents from the UI
+For one agent, open it and select **Edit** next to **Labels**. You can add, change and remove labels.
 
-Once agents appear in **Agents**, use these controls:
+For several agents, tick their rows in the list and select **Apply Labels**. This adds the label, or replaces its value if the key already exists. Other labels stay as they are.
 
-1. Filter by name and use column filters (status, version, OS, labels).
-2. Click an agent name to open the detail page.
-3. On the detail page, review:
-	 - Status and last-seen timestamp.
-	 - Version and platform metadata.
-	 - Labels.
-	 - Input/output throughput metrics.
-	 - Rendered pipeline/config sections.
-4. Use **Edit** in the labels section to update labels on a single agent.
-5. Use **Delete** to remove an agent.
-
-![Agent detail controls](../assets/fleet-manager/agent-details-controls.png)
-
-## 6. Bulk Control Multiple Agents
-
-1. In **Agents**, check one or more rows.
-2. Use **Apply Labels** to add labels to all selected agents.
-3. Use **Remove** to remove selected agents.
-
-![Bulk actions on Agents page](../assets/fleet-manager/agents-bulk-controls.png)
+![Bulk actions on the Agents page](../assets/fleet-manager/agents-bulk-controls.png)
 
 ![Apply labels dialog](../assets/fleet-manager/agents-apply-labels-dialog.png)
 
-## 7. Review Audit Logs
+## Remove agents
 
-Use **AuditLogs** to track who changed what and when across your organisation.
+Select **Delete** on the agent's page, or tick several rows and select **Remove**. You need the Admin role.
 
-1. Open **AuditLogs** in the left sidebar under your organisation.
-2. Use the **Action** filter to narrow by operation type (for example `CREATE_AGENT`, `CREATE_TOKEN`, `UPDATE_AGENT`).
-3. Use the **Resource** filter to focus on object type (`AGENT`, `TOKEN`, `ORG`, and others).
-4. Review each entry for actor, action, target resource ID, and timestamp.
-5. Expand **View metadata** on an entry to inspect the request details/payload.
+Removing an agent deletes its entry and its token. It does not stop the agent, which keeps processing logs but can no longer report. Remove the `telemetryforge` section from its configuration, or [register it again](./connect-agents.md#details-are-recorded-once).
 
-![Audit logs page](../assets/fleet-manager/audit-logs-page.png)
+## Manage tokens
 
-![Audit log metadata expanded](../assets/fleet-manager/audit-logs-metadata-open.png)
+Open **Settings**, then **Tokens**. Deleting a token needs the Admin role.
 
-Common usage patterns:
+![Registration token in the list](../assets/fleet-manager/tokens-register-agent-token.png)
 
-- Validate who created or removed agents during rollout windows.
-- Confirm token creation/deletion events during access reviews.
-- Correlate operational changes with telemetry or service regressions.
+- Create a separate registration token for each environment.
+- Choose a short expiry if you are registering agents in one go.
+- Delete tokens you no longer need. Registered agents are not affected.
 
-## 8. Operational Tips
+## Manage members
 
-- Keep labels consistent (`env`, `region`, `team`, `service`) so filtering and bulk actions stay predictable.
-- Use agent detail pages during incident response to confirm status and last-seen timestamps quickly.
-- Treat token creation as sensitive: create per environment, rotate regularly, and store secrets in a secure system.
+Open **Settings**, then **Members**. Admins can:
+
+- Select **Invite** to invite someone by email with a [role](./core-concepts.md#members-and-roles).
+- Tick members to assign a different role or remove them.
+
+Select **Leave** to leave an organisation yourself. If you are its last member, the organisation is deleted.
+
+## Set up notifications
+
+Fleet Manager notifies you when a security issue that affects your agents is detected or mitigated. It does not send notifications when an agent goes offline.
+
+Notifications always appear under **Settings**, then **Notifications**. To receive them elsewhere, set up on the same page:
+
+1. A channel, which says where to send them: email or a webhook. Email addresses must be verified first, and webhook addresses must use HTTPS.
+2. A subscription, which says what to send to that channel. You can limit it by type, severity and agent labels.
+
+For example, a subscription for `HIGH` and `CRITICAL` issues with the label filter `env=production` ignores development agents.
+
+## Review the audit log
+
+Open **AuditLogs** in the left sidebar. Filter by **Action**, such as `CREATE_AGENT`, or by **Resource**, such as `TOKEN`. Select **View metadata** to see the details of an entry.
+
+![Audit log page](../assets/fleet-manager/audit-logs-page.png)
+
+![Audit log entry with metadata](../assets/fleet-manager/audit-logs-metadata-open.png)
+
+Registering an agent is recorded against the person who created the registration token.
