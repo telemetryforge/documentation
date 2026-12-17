@@ -12,6 +12,8 @@ The `log_sampling` processor limits how many log records continue through the pi
 
 Sampled records are dropped for good. Do not sample audit or security logs.
 
+To sample traces, use the [`sampling` processor](./tail-sampling.md).
+
 ## Configuration parameters
 
 | Parameter | Type | Default | Description |

@@ -1,0 +1,30 @@
+service:
+  flush: 1
+  log_level: info
+
+parsers:
+  - name: app_json
+    format: json
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /example/app.jsonl
+      parser: app_json
+      read_from_head: true
+      exit_on_eof: true # Stop at the end of the file. Remove this for live logs.
+
+  filters:
+    - name: type_converter
+      match: "*"
+      # <key type>_key: <key> <new key> <new type>
+      str_key:
+        - status status_code int
+        - duration duration_s float
+        - cached cache_hit bool
+      int_key: user_id user string
+
+  outputs:
+    - name: stdout
+      match: "*"
+      format: json_lines

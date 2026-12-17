@@ -163,18 +163,7 @@ The container images include a sample Kubernetes configuration, `/fluent-bit/etc
 
 ### FIPS mode
 
-FIPS mode is off by default, and needs a release later than 26.12.3. To turn it on:
-
-```yaml
-service:
-  security.fips_mode: on
-```
-
-The agent then uses only the OpenSSL FIPS provider for cryptography. If that provider cannot be loaded, the agent stops with an error. FIPS mode needs OpenSSL 3.0 or later with the FIPS provider installed. The UBI image includes a provider, but the `-slim` image does not.
-
-FIPS mode is active only if the start-up log shows `[fips] OpenSSL FIPS mode enabled`.
-
-FIPS mode on its own does not make a deployment compliant. Check that the OpenSSL provider you use has a validation certificate that covers your platform.
+FIPS mode is off by default, and needs a release later than 26.12.3. With it, the agent uses only the OpenSSL FIPS provider for cryptography. See [FIPS mode](./features/fips-mode.md) for how to turn it on, check it and what it does not cover.
 
 ### Compiler Security Flags (Enabled by Default)
 
@@ -194,7 +183,7 @@ The agent binary in the `-slim` image is also a Position Independent Executable 
 
 ### Attack Surface Reduction
 
-To minimise attack surface and binary size, the following 18 plugins, which upstream Fluent Bit enables, are **disabled by default**:
+To minimise attack surface and binary size, the following 19 plugins, which upstream Fluent Bit enables, are **disabled by default**:
 
 #### Disabled Input Plugins (9 total)
 
@@ -216,10 +205,11 @@ To minimise attack surface and binary size, the following 18 plugins, which upst
 - `FLB_FILTER_NIGHTFALL` - Nightfall DLP scanning (vendor-specific)
 - `FLB_FILTER_WASM` - WebAssembly filter
 
-#### Disabled Output Plugins (4 total)
+#### Disabled Output Plugins (5 total)
 
 - `FLB_OUT_CALYPTIA` - Calyptia monitoring (vendor-specific)
 - `FLB_OUT_LOGDNA` - LogDNA/Mezmo service (vendor-specific)
+- `FLB_OUT_PGSQL` - PostgreSQL
 - `FLB_OUT_TD` - Treasure Data (vendor-specific)
 - `FLB_OUT_VIVO_EXPORTER` - Vivo exporter (vendor-specific)
 
@@ -232,6 +222,8 @@ To minimise attack surface and binary size, the following 18 plugins, which upst
 - `FLB_SHARED_LIB` - Shared library build (static preferred)
 - `FLB_EXAMPLES` - Example binaries
 - Debug chunk tracing
+
+If you use one of these today, see [Migrating from Fluent Bit](./operations/migrate-from-fluent-bit.md#plugins-that-the-agent-leaves-out).
 
 The `-slim` image also leaves out the `exec` input plugin, because the image has no shell.
 

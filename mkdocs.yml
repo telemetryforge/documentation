@@ -13,6 +13,14 @@ nav:
       - Git Configuration Auto-Reload: agent/features/git-config-auto-reload.md
       - Hardening and Optimisation: agent/build-optimisations.md
       - AI filtering and routing: agent/features/llm-tagging.md
+      - Trace Sampling: agent/features/tail-sampling.md
+      - Type Converter: agent/features/type-converter.md
+      - FIPS Mode: agent/features/fips-mode.md
+    - Operations:
+      - Service Configuration: agent/operations/service-configuration.md
+      - Upgrade, Roll Back and Uninstall: agent/operations/upgrade.md
+      - Troubleshooting: agent/operations/troubleshooting.md
+      - Migrating from Fluent Bit: agent/operations/migrate-from-fluent-bit.md
     - Use Cases:
       - Overview: agent/use-cases/index.md
       - Keep a Log Burst Under Control: agent/use-cases/log-sampling.md

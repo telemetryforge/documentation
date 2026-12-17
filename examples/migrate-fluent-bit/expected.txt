@@ -1,0 +1,7 @@
+== Check the old configuration
+[config] section 'checklist' tried to instance a plugin name that doesn't exist
+exit code 1
+== Records received by the agent
+{"ip":"192.0.2.10","path":"/login"}
+{"ip":"198.51.100.7","path":"/admin","blocked":true}
+{"ip":"192.0.2.11","path":"/cart"}

@@ -1,0 +1,19 @@
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: opentelemetry
+      listen: 0.0.0.0
+      port: 4318
+      processors:
+        traces:
+          - name: sampling
+            type: probabilistic
+            sampling_settings: # Required, see Limits
+              sampling_percentage: 50
+
+  outputs:
+    - name: stdout
+      match: "*"

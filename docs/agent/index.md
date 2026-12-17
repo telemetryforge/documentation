@@ -24,8 +24,9 @@ These features are added by our agent:
 - [Log sampling processor](./features/log-sampling.md)
 - [Git configuration auto-reload](./features/git-config-auto-reload.md)
 - [AI-based filtering and routing](./features/llm-tagging.md)
+- [Connection to Fleet Manager](../fleet-manager/connect-agents.md), through the `telemetryforge` plugin
 
-Standard Fluent Bit features are included too, such as tail sampling for traces, filesystem buffering and the [`type_converter`](https://docs.fluentbit.io/manual/pipeline/filters/type-converter) filter.
+Standard Fluent Bit features are included too, such as [tail sampling for traces](./features/tail-sampling.md), filesystem buffering and the [`type_converter` filter](./features/type-converter.md).
 
 ## Documentation
 
@@ -34,6 +35,10 @@ Standard Fluent Bit features are included too, such as tail sampling for traces,
 - [Supported Platforms](./supported-platforms.md) - Verified operating system (OS) and architecture support
 - [Version Mapping](./version-mapping.md) - Agent to OSS Fluent Bit version alignment
 - [Security](./security.md) - Hardening features and Common Vulnerabilities and Exposures (CVE) management
+- [Service Configuration](./operations/service-configuration.md) - Change, check and restart the installed agent
+- [Upgrade, Roll Back and Uninstall](./operations/upgrade.md) - Move between releases
+- [Troubleshooting](./operations/troubleshooting.md) - Common symptoms and fixes
+- [Migrating from Fluent Bit](./operations/migrate-from-fluent-bit.md) - Move from the upstream agent
 - [OSS Fluent Bit Docs](https://docs.fluentbit.io) - Core documentation reference
 
 ## Enterprise Features
@@ -55,9 +60,9 @@ Available directly via [Red Hat catalogue](https://catalog.redhat.com/software/c
 
 ### Enterprise Hardening
 
-- **Reduced attack surface** - [18 plugins that upstream enables are left out](./security.md#attack-surface-reduction)
+- **Reduced attack surface** - [19 plugins that upstream enables are left out](./security.md#attack-surface-reduction)
 - **HTTP server off by default** - The monitoring server runs only if you [turn it on](./security.md#network-interfaces)
-- **Federal Information Processing Standards (FIPS)** - [Opt-in FIPS mode](./security.md#fips-mode) in releases later than 26.12.3
+- **Federal Information Processing Standards (FIPS)** - [Opt-in FIPS mode](./features/fips-mode.md) in releases later than 26.12.3
 
 ## Build Optimisations
 

@@ -1,6 +1,6 @@
 # Tested examples
 
-Each directory is one example. Pages in `docs/agent/use-cases/` embed these files, and the `Docs` workflow runs them on every pull request.
+Each directory is one example. Pages under `docs/agent/` embed these files, and the `Docs` workflow runs them on every pull request.
 
 | File | Purpose |
 | --- | --- |
