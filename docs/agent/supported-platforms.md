@@ -37,7 +37,7 @@ Images are built from our GitHub repository and published to the GitHub Containe
 
 The UBI image is also listed in the [Red Hat catalogue](https://catalog.redhat.com/software/container-stacks/detail/68cfeb03e65464ef8fd4d608).
 
-We do not publish to Docker Hub, Quay or the cloud provider registries yet. Progress is tracked in [agent issue 51](https://github.com/telemetryforge/agent/issues/51).
+We can also publish to Docker Hub, Quay or cloud provider registries yet.
 
 ## Native installation
 

@@ -43,6 +43,8 @@ Standard Fluent Bit features are included too, such as [tail sampling for traces
 
 ## Enterprise Features
 
+Full support for both latest upstream and long term support to give you stable deployments over years.
+
 Available directly via [Red Hat catalogue](https://catalog.redhat.com/software/container-stacks/detail/68cfeb03e65464ef8fd4d608).
 
 ### Data reduction
