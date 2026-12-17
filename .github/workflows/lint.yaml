@@ -40,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Actionlint
-        uses: reviewdog/action-actionlint@7abf25e1607ec65838b73d0484ff31f8e9499d80 # v1.81.2
+        uses: reviewdog/action-actionlint@63472f129a96809089d4399247e62e489ab2d3ec # v1.85.1
         with:
           reporter: github-pr-review
           fail_level: error
