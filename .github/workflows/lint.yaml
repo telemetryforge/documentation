@@ -37,11 +37,13 @@ jobs:
     name: PR - Actionlint
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          echo "::add-matcher::.github/actionlint-matcher.json"
-          bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
-          ./actionlint -color -shellcheck=
-        shell: bash
+        with:
+          persist-credentials: false
+      - name: Actionlint
+        uses: reviewdog/action-actionlint@7abf25e1607ec65838b73d0484ff31f8e9499d80 # v1.81.2
+        with:
+          reporter: github-pr-review
+          fail_level: error
 
   check-orphaned-docs:
     runs-on: ubuntu-latest
