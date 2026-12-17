@@ -22,9 +22,11 @@ Releases are based on different upstream versions. Check [Version Mapping](../ve
 Run the agent against your current files without starting it:
 
 ```bash
-docker run --rm -v "/etc/fluent-bit:/config:ro" \
-  ghcr.io/telemetryforge/agent:26.12.3 -c /config/fluent-bit.conf --dry-run
+docker run --rm -v "/etc/fluent-bit:/etc/fluent-bit:ro" \
+  ghcr.io/telemetryforge/agent:26.12.3 -c /etc/fluent-bit/fluent-bit.conf --dry-run
 ```
+
+Read the whole output: a missing parsers file is reported as an error, but the check still exits with code 0.
 
 A plugin that the agent does not include gives this error:
 

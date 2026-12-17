@@ -15,9 +15,11 @@ This page covers Linux packages, macOS, Windows, containers and Kubernetes. Rele
 3. Check your configuration with the new release. The container image is a quick way to do it:
 
     ```bash
-    docker run --rm -v "/etc/fluent-bit:/config:ro" \
-      ghcr.io/telemetryforge/agent:26.12.3 -c /config/fluent-bit.conf --dry-run
+    docker run --rm -v "/etc/fluent-bit:/etc/fluent-bit:ro" \
+      ghcr.io/telemetryforge/agent:26.12.3 -c /etc/fluent-bit/fluent-bit.conf --dry-run
     ```
+
+    Read the whole output: a missing parsers file is reported as an error, but the check still exits with code 0.
 
 ## Get a package
 
@@ -41,11 +43,22 @@ telemetryforge-agent-26.12.3-1.x86_64.rpm: digests signatures OK
 
 ## Linux packages
 
-On RHEL, Alma Linux and Rocky Linux, releases up to 26.12.3 need the `libgit2` library from EPEL:
+On RHEL, Alma Linux and Rocky Linux, releases up to 26.12.3 need the `libgit2` library from EPEL. Enable EPEL first.
+
+On Alma Linux and Rocky Linux:
 
 ```bash
 sudo dnf install -y epel-release
 ```
+
+On RHEL 9:
+
+```bash
+sudo subscription-manager repos --enable codeready-builder-for-rhel-9-$(arch)-rpms
+sudo dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
+```
+
+For other RHEL versions, follow [Getting started with EPEL](https://docs.fedoraproject.org/en-US/epel/getting-started/).
 
 === "Debian and Ubuntu"
 
