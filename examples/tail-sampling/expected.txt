@@ -1,0 +1,7 @@
+span                   tail     probabilistic
+list-products          dropped  kept
+view-cart              kept     kept
+cart-database-query    kept     kept
+checkout               kept     dropped
+gold-customer-search   kept     dropped
+health-check           dropped  dropped

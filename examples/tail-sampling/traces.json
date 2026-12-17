@@ -1,0 +1,100 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "shop"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "shop"
+          },
+          "spans": [
+            {
+              "traceId": "1f8efff798038103d269b633813fc60c",
+              "spanId": "eee19b7ec3c1b101",
+              "name": "list-products",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000020000000",
+              "status": {
+                "code": "OK"
+              }
+            },
+            {
+              "traceId": "5b8aa5a2d2c872e8321cf37308d69df2",
+              "spanId": "eee19b7ec3c1b102",
+              "name": "view-cart",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000030000000",
+              "status": {
+                "code": "OK"
+              }
+            },
+            {
+              "traceId": "5b8aa5a2d2c872e8321cf37308d69df2",
+              "spanId": "eee19b7ec3c1b103",
+              "name": "cart-database-query",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000010000000",
+              "status": {
+                "code": "ERROR"
+              },
+              "parentSpanId": "eee19b7ec3c1b102"
+            },
+            {
+              "traceId": "0af7651916cd43dd8448eb211c80319c",
+              "spanId": "eee19b7ec3c1b104",
+              "name": "checkout",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000900000000",
+              "status": {
+                "code": "OK"
+              }
+            },
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "eee19b7ec3c1b105",
+              "name": "gold-customer-search",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000040000000",
+              "status": {
+                "code": "OK"
+              },
+              "attributes": [
+                {
+                  "key": "customer.tier",
+                  "value": {
+                    "stringValue": "gold"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "c70aa2a0b1f04c5c9a2b3e5d8f9a1b2c",
+              "spanId": "eee19b7ec3c1b106",
+              "name": "health-check",
+              "kind": 2,
+              "startTimeUnixNano": "1700000000000000000",
+              "endTimeUnixNano": "1700000000002000000",
+              "status": {
+                "code": "OK"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

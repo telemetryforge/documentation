@@ -1,0 +1,27 @@
+# A configuration from upstream Fluent Bit that uses the checklist filter.
+service:
+  flush: 1
+  log_level: info
+
+parsers:
+  - name: app_json
+    format: json
+
+pipeline:
+  inputs:
+    - name: tail
+      path: /example/app.jsonl
+      parser: app_json
+      read_from_head: true
+
+  filters:
+    - name: checklist
+      match: "*"
+      file: /example/blocked.txt
+      lookup_key: $ip
+      record: blocked true
+
+  outputs:
+    - name: stdout
+      match: "*"
+      format: json_lines

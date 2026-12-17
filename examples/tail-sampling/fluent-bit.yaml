@@ -1,0 +1,29 @@
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: opentelemetry
+      listen: 0.0.0.0
+      port: 4318
+      processors:
+        traces:
+          - name: sampling
+            type: tail
+            sampling_settings:
+              decision_wait: 2s # seconds to wait for the other spans of a trace
+              max_traces: 50000
+            # A trace is kept if any of its spans matches any condition.
+            conditions:
+              - type: status_code
+                status_codes: [ERROR]
+              - type: latency
+                threshold_ms_high: 500
+              - type: string_attribute
+                key: customer.tier
+                values: [gold]
+
+  outputs:
+    - name: stdout
+      match: "*"

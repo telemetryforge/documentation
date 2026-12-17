@@ -1,0 +1,10 @@
+== fluent-bit.yaml: exit code 0
+configuration test is successful
+== misspelt-plugin.yaml: exit code 1
+[error] [config] section 'stdot' tried to instance a plugin name that doesn't exist
+[error] configuration file contains errors, aborting.
+== missing-parser.yaml: exit code 0
+configuration test is successful
+== missing-parser.yaml: started
+[error] [input:tail:tail.0] parser 'not_defined' is not registered
+agent state: running

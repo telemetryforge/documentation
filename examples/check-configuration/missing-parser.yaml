@@ -1,0 +1,14 @@
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: tail
+      tag: demo
+      path: /example/fluent-bit.yaml
+      parser: not_defined
+
+  outputs:
+    - name: stdout
+      match: demo

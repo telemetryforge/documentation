@@ -1,0 +1,5 @@
+{"status":"200","duration":"0.042","cached":"true","user_id":1042,"status_code":200,"duration_s":0.042,"cache_hit":true,"user":"1042"}
+{"status":"503","duration":"1.25","cached":"FALSE","user_id":77,"status_code":503,"duration_s":1.25,"cache_hit":false,"user":"77"}
+{"status":"n/a","duration":"unknown","cached":"yes","user_id":8,"status_code":"n/a","duration_s":0.0,"cache_hit":"yes","user":"8"}
+failed to convert. key=status
+failed to convert. key=cached

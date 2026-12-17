@@ -1,0 +1,13 @@
+service:
+  flush: 1
+  log_level: info
+
+pipeline:
+  inputs:
+    - name: dummy
+      tag: demo
+      samples: 1
+
+  outputs:
+    - name: stdout
+      match: demo

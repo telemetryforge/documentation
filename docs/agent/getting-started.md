@@ -35,7 +35,7 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     /opt/telemetryforge-agent/bin/fluent-bit --version
     ```
 
-    This installs a systemd or init.d service for automatic startup.
+    This installs a systemd or init.d service. It is not started for you: see [Service Configuration](./operations/service-configuration.md).
 
     ## 2. Create a minimal YAML configuration
 
@@ -92,10 +92,10 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     Verify installation:
 
     ```bash
-    /opt/telemetryforge-agent/bin/fluent-bit --version
+    /usr/local/bin/fluent-bit --version
     ```
 
-    This installs a launchctl script for automatic startup.
+    This installs a `launchd` service. See [Service Configuration](./operations/service-configuration.md).
 
     ## 2. Create a minimal YAML configuration
 
@@ -124,7 +124,7 @@ All binaries and installers are available at [https://packages.telemetryforge.io
     ## 3. Run the agent
 
     ```bash
-    sudo /opt/telemetryforge-agent/bin/fluent-bit -c ./getting-started.yaml
+    sudo /usr/local/bin/fluent-bit -c ./getting-started.yaml
     ```
 
     You should see tailed log records printed to stdout.
@@ -227,7 +227,7 @@ All binaries and installers are available at [https://packages.telemetryforge.io
 - Replace `stdout` with or add your target output plugin (OpenSearch, Elasticsearch, HTTP, etc.).
 - Replace `tail` or add your target input plugins.
 - Add any additional processing/filtering required.
-- Update the systemd service to use your specific configuration.
+- Point the [installed service](./operations/service-configuration.md) at your configuration.
 - Review [Environment Variables](./features/environment-variables.md) for `AGENT_DISTRO`, `AGENT_PACKAGE_TYPE`, `AGENT_VERSION`, `OS_TYPE`, and `HOSTNAME` usage.
 - Review our custom [GitOps plugin](./features/git-config-auto-reload.md) to simplify configuration management.
 - Review [Supported Platforms](./supported-platforms.md).
