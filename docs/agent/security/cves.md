@@ -75,6 +75,15 @@ Full unfiltered reports are shown below, covering all severities and without any
 - [CycloneDX JSON SBOM](agent/cyclonedx-26.12.4.cdx.json)
 - [SPDX JSON SBOM](agent/spdx-26.12.4.spdx.json)
 
+### Agent Version: 26.4.12
+
+- [Grype Markdown Report](agent/grype-26.4.12.md)
+- [Grype JSON Report](agent/grype-26.4.12.json)
+
+- [Syft JSON SBOM](agent/syft-26.4.12.json)
+- [CycloneDX JSON SBOM](agent/cyclonedx-26.4.12.cdx.json)
+- [SPDX JSON SBOM](agent/spdx-26.4.12.spdx.json)
+
 ### Agent Version: 26.4.7
 
 - [Grype Markdown Report](agent/grype-26.4.7.md)
@@ -119,6 +128,15 @@ Full unfiltered reports are shown below, covering all severities and without any
 - [Syft JSON SBOM](oss/syft-4.0.13.json)
 - [CycloneDX JSON SBOM](oss/cyclonedx-4.0.13.cdx.json)
 - [SPDX JSON SBOM](oss/spdx-4.0.13.spdx.json)
+
+### Oss Version: 4.1.0
+
+- [Grype Markdown Report](oss/grype-4.1.0.md)
+- [Grype JSON Report](oss/grype-4.1.0.json)
+
+- [Syft JSON SBOM](oss/syft-4.1.0.json)
+- [CycloneDX JSON SBOM](oss/cyclonedx-4.1.0.cdx.json)
+- [SPDX JSON SBOM](oss/spdx-4.1.0.spdx.json)
 
 ### Oss Version: 4.1.2
 
