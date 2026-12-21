@@ -75,6 +75,15 @@ Full unfiltered reports are shown below, covering all severities and without any
 - [CycloneDX JSON SBOM](agent/cyclonedx-26.12.4.cdx.json)
 - [SPDX JSON SBOM](agent/spdx-26.12.4.spdx.json)
 
+### Agent Version: 26.12.5
+
+- [Grype Markdown Report](agent/grype-26.12.5.md)
+- [Grype JSON Report](agent/grype-26.12.5.json)
+
+- [Syft JSON SBOM](agent/syft-26.12.5.json)
+- [CycloneDX JSON SBOM](agent/cyclonedx-26.12.5.cdx.json)
+- [SPDX JSON SBOM](agent/spdx-26.12.5.spdx.json)
+
 ### Agent Version: 26.4.12
 
 - [Grype Markdown Report](agent/grype-26.4.12.md)
