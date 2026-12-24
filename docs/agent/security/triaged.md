@@ -32,8 +32,14 @@ A VEX document is available to [download](vex.json) for automation.
 | [CVE-2026-143951](triaged/CVE-2026-143951/vex.json) | Not Affected | This affects the libdbus library, which is not in the image. The dbus package that scanners report contains no files. |
 | [CVE-2026-144713](triaged/CVE-2026-144713/vex.json) | Not Affected | This affects programs that map Kerberos users to local accounts. The agent does not. |
 | [CVE-2026-144714](triaged/CVE-2026-144714/vex.json) | Not Affected | This affects the Kerberos server (KDC), which is not in the image. |
+| [CVE-2026-144715](triaged/CVE-2026-144715/vex.json) | Not Affected | This affects the Kerberos administration server (kadmind), which is not in the image. |
 | [CVE-2026-146837](triaged/CVE-2026-146837/vex.json) | Not Affected | This affects programs that call the catopen function in glibc. Neither the agent nor any other file in the image calls it. |
 | [CVE-2026-146838](triaged/CVE-2026-146838/vex.json) | Not Affected | This affects programs that run in a locale with the CP1255 or CP1258 character set. The image does not contain such a locale. |
+| [CVE-2026-154195](triaged/CVE-2026-154195/vex.json) | Not Affected | This affects opening LUKS encrypted volumes with cryptsetup. The agent never opens encrypted volumes and the image has no cryptsetup command. The slim image does not contain cryptsetup. |
+| [CVE-2026-154197](triaged/CVE-2026-154197/vex.json) | Not Affected | This affects opening LUKS encrypted volumes with cryptsetup. The agent never opens encrypted volumes and the image has no cryptsetup command. The slim image does not contain cryptsetup. |
+| [CVE-2026-154428](triaged/CVE-2026-154428/vex.json) | Affected | Affected only when the git_config input checks out a repository onto a case-insensitive file system. Use trusted repositories and keep config_dir on a case-sensitive file system. No fix yet. |
+| [CVE-2026-154739](triaged/CVE-2026-154739/vex.json) | Not Affected | This affects the full-text search (FTS5) module of SQLite. The agent uses its own copy of SQLite, built without FTS5, and does not load the system SQLite library. |
+| [CVE-2026-154740](triaged/CVE-2026-154740/vex.json) | Not Affected | This affects the full-text search (FTS5) module of SQLite. The agent uses its own copy of SQLite, built without FTS5, and does not load the system SQLite library. |
 | [CVE-2026-18924](triaged/CVE-2026-18924/vex.json) | Not Affected | This affects applications that accept HTTP/2 server push in libcurl. Fluent Bit and the agent do not turn on server push. |
 | [CVE-2026-19931](triaged/CVE-2026-19931/vex.json) | Not Affected | This affects Negotiate authentication in curl. Fluent Bit and the agent use libcurl only to fetch Kafka OAuth tokens, and do not turn on Negotiate. |
 | [CVE-2026-40355](triaged/CVE-2026-40355/vex.json) | Not Affected | This affects servers that accept Kerberos logins. The agent does not accept Kerberos logins. |
