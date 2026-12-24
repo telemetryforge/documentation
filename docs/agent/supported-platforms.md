@@ -57,7 +57,7 @@ Each release includes packages for these operating systems:
 | Windows Server | 2022, 2025 | Also works on the matching desktop versions. 64-bit x86 only. |
 | macOS | 15 | Apple silicon only. |
 
-The SLES 15.7 package needs OpenSSL 3.4 or later, so SLES 15 SP6 and openSUSE Leap 15.6 do not get new releases. On those versions, the install script falls back to the generic `suse/15` package, which is only available up to the last release that included it.
+The SLES 15.7 package needs OpenSSL 3.4 or later, so SLES 15 SP6 and openSUSE Leap 15.6 do not get new releases. On those versions, the install script falls back to the generic `suse/15` package, which is only available up to release 26.12.5.
 
 We can also build packages for these versions, but they are not part of each release. [Contact us](mailto:info@telemetryforge.io) if you need them:
 
