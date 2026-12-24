@@ -1,6 +1,6 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "merged-vex-8a9d34627cf7c27e8d22039dbd910100c1772568db648b4a3735c22294850e96",
+  "@id": "merged-vex-d836478db31089c30f2d0ca1d68bf58c4049e09563a17afb324da42daf48780f",
   "author": "info@telemetryforge.io",
   "version": 1,
   "statements": [
@@ -491,6 +491,23 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-144715"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "This affects the Kerberos administration server (kadmind), which is not in the image.",
+      "timestamp": "2026-12-21T12:16:38.638921707Z"
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-146837"
       },
       "products": [
@@ -522,6 +539,91 @@
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "This affects programs that run in a locale with the CP1255 or CP1258 character set. The image does not contain such a locale.",
       "timestamp": "2026-12-16T17:36:45.540444358Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154195"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects opening LUKS encrypted volumes with cryptsetup. The agent never opens encrypted volumes and the image has no cryptsetup command. The slim image does not contain cryptsetup.",
+      "timestamp": "2026-12-21T12:16:38.603189927Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154197"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects opening LUKS encrypted volumes with cryptsetup. The agent never opens encrypted volumes and the image has no cryptsetup command. The slim image does not contain cryptsetup.",
+      "timestamp": "2026-12-21T12:16:38.623550703Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154428"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Affected only when the git_config input checks out a repository onto a case-insensitive file system. Use trusted repositories and keep config_dir on a case-sensitive file system. No fix yet.",
+      "action_statement_timestamp": "2026-12-21T12:16:38.689001809Z",
+      "timestamp": "2026-12-21T12:16:38.689001809Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154739"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects the full-text search (FTS5) module of SQLite. The agent uses its own copy of SQLite, built without FTS5, and does not load the system SQLite library.",
+      "timestamp": "2026-12-21T12:16:38.658682867Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154740"
+      },
+      "products": [
+        {
+          "@id": "pkg:docker/telemetryforge/agent?repository_url=ghcr.io"
+        },
+        {
+          "@id": "pkg:oci/agent"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "This affects the full-text search (FTS5) module of SQLite. The agent uses its own copy of SQLite, built without FTS5, and does not load the system SQLite library.",
+      "timestamp": "2026-12-21T12:16:38.67519204Z"
     },
     {
       "vulnerability": {
@@ -1135,5 +1237,5 @@
       "timestamp": "2026-12-16T17:36:45.553920262Z"
     }
   ],
-  "timestamp": "2026-12-16T19:19:50Z"
+  "timestamp": "2026-12-21T12:16:43Z"
 }
