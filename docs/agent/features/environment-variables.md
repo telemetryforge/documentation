@@ -46,7 +46,7 @@ Current production build values are set based on our [supported targets](../supp
   - `ubuntu/22.04`
   - `ubuntu/24.04`
   - `ubuntu/26.04`
-  - `suse/15`
+  - `sles/15.7`
 - Native package and installer platform values:
   - `windows-x64`
   - `macos-15`
