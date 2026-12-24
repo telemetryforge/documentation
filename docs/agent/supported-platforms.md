@@ -18,6 +18,7 @@ Please [contact us](mailto:info@telemetryforge.io) for full details.
     - `OSS`: Open Source Software
     - `RHEL`: Red Hat Enterprise Linux
     - `SLES`: SUSE Linux Enterprise Server
+    - `SP`: Service Pack
     - `UBI`: Universal Base Image
 
 ## Kubernetes versions
@@ -49,12 +50,14 @@ Each release includes packages for these operating systems:
 | CentOS | 6.x, 7.x | |
 | Alma Linux | 8, 9, 10 | |
 | Rocky Linux | 8, 9, 10 | Uses the Alma Linux packages. |
-| SUSE Linux Enterprise Server (SLES) | 15 | |
+| SUSE Linux Enterprise Server (SLES) | 15.7 | See the note below for older 15.x versions. |
 | Ubuntu LTS | 22.04, 24.04, 26.04 | |
 | Debian | 12, 13 | |
 | Amazon Linux | 2023 | |
 | Windows Server | 2022, 2025 | Also works on the matching desktop versions. 64-bit x86 only. |
 | macOS | 15 | Apple silicon only. |
+
+The SLES 15.7 package needs OpenSSL 3.4 or later, so SLES 15 SP6 and openSUSE Leap 15.6 do not get new releases. On those versions, the install script falls back to the generic `suse/15` package, which is only available up to the last release that included it.
 
 We can also build packages for these versions, but they are not part of each release. [Contact us](mailto:info@telemetryforge.io) if you need them:
 
